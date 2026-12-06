@@ -454,8 +454,8 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#070e1b] text-slate-100 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-7xl mx-auto space-y-8">
+    <div className="min-h-screen bg-[#070e1b] text-slate-100 p-4 sm:p-5 lg:p-6">
+      <div className="max-w-[1400px] mx-auto space-y-8">
         
         {/* ─── Header Bar ─── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
@@ -534,93 +534,93 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
         </div>
 
         {/* ─── URL-Based Tab Navigation ─── */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-2">
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-800 pb-2">
           <Link
             href="/super-admin/users?tab=staff"
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border ${
+            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
               activeTab === "staff"
                 ? "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-md shadow-amber-500/5"
                 : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
             }`}
           >
-            <Shield className="w-4 h-4" />
+            <Shield className="w-4 h-4 shrink-0" />
             Staff Governance
-            <span className="ml-1.5 px-2 py-0.5 rounded-full text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
               {staffCount}
             </span>
           </Link>
 
           <Link
             href="/super-admin/users?tab=learners"
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border ${
+            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
               activeTab === "learners"
                 ? "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-md shadow-amber-500/5"
                 : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
             }`}
           >
-            <GraduationCap className="w-4 h-4" />
+            <GraduationCap className="w-4 h-4 shrink-0" />
             Enrolled Learners
-            <span className="ml-1.5 px-2 py-0.5 rounded-full text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
               {learnersCount}
             </span>
           </Link>
 
           <Link
             href="/super-admin/users?tab=financials"
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border ${
+            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
               activeTab === "financials"
                 ? "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-md shadow-amber-500/5"
                 : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
             }`}
           >
-            <CreditCard className="w-4 h-4" />
+            <CreditCard className="w-4 h-4 shrink-0" />
             Payment Receipts
-            <span className="ml-1.5 px-2 py-0.5 rounded-full text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
               ₦{totalRevenue.toLocaleString()}
             </span>
           </Link>
 
           <Link
             href="/super-admin/users?tab=courses"
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border ${
+            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
               activeTab === "courses"
                 ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-md shadow-emerald-500/5"
                 : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
             }`}
           >
-            <GraduationCap className="w-4 h-4" />
+            <GraduationCap className="w-4 h-4 shrink-0" />
             Active Courses &amp; Rosters
-            <span className="ml-1.5 px-2 py-0.5 rounded-full text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
               {publishedCoursesCount}
             </span>
           </Link>
 
           <Link
             href="/super-admin/users?tab=landing-pages"
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border ${
+            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
               activeTab === "landing-pages"
                 ? "bg-sky-500/10 text-sky-400 border-sky-500/30 shadow-md shadow-sky-500/5"
                 : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
             }`}
           >
-            <Layers className="w-4 h-4" />
+            <Layers className="w-4 h-4 shrink-0" />
             Landing Pages
-            <span className="ml-1.5 px-2 py-0.5 rounded-full text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
               {landingPagesCount}
             </span>
           </Link>
 
           <Link
             href="/super-admin/users?tab=audit"
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border ${
+            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
               activeTab === "audit"
                 ? "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-md shadow-amber-500/5"
                 : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
             }`}
           >
-            <Activity className="w-4 h-4" />
+            <Activity className="w-4 h-4 shrink-0" />
             Activity &amp; Audit Trail
-            <span className="ml-1.5 px-2 py-0.5 rounded-full text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
               {auditLogsCount}
             </span>
           </Link>

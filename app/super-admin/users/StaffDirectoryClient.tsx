@@ -230,21 +230,19 @@ export default function StaffDirectoryClient({
 
       <div className="overflow-x-auto mt-2">
         <table className="w-full text-left text-sm">
-          <thead className="bg-[#070e1b]/80 border-b border-slate-800 text-xs font-semibold text-slate-400 uppercase tracking-wider">
+          <thead className="bg-[#070e1b]/80 border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
             <tr>
-              <th scope="col" className="px-6 py-3.5">User Email</th>
-              <th scope="col" className="px-6 py-3.5">Role</th>
-              <th scope="col" className="px-6 py-3.5">Status</th>
-              <th scope="col" className="px-6 py-3.5">Active Courses</th>
-              <th scope="col" className="px-6 py-3.5">Last Login</th>
-              <th scope="col" className="px-6 py-3.5">Joined Date</th>
-              <th scope="col" className="px-6 py-3.5 text-right">Actions</th>
+              <th scope="col" className="px-4 py-3">User Email</th>
+              <th scope="col" className="px-4 py-3">Role &amp; Status</th>
+              <th scope="col" className="px-4 py-3">Courses</th>
+              <th scope="col" className="px-4 py-3">Activity</th>
+              <th scope="col" className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800/60 font-normal">
             {staffUsers.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-6 py-12 text-center text-slate-500">
+                <td colSpan={5} className="px-4 py-12 text-center text-slate-500">
                   No staff accounts configured.
                 </td>
               </tr>
@@ -256,104 +254,110 @@ export default function StaffDirectoryClient({
 
                 return (
                   <tr key={u.id} className="hover:bg-slate-800/30 transition-colors">
-                    {/* User Email */}
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center gap-3">
+                    {/* Staff Member */}
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-semibold text-xs flex items-center justify-center uppercase shrink-0">
                           {u.email.charAt(0)}
                         </div>
-                        <div>
-                          <div className="font-medium text-white">{u.email}</div>
+                        <div className="min-w-0">
+                          <div
+                            className="font-medium text-white text-xs sm:text-sm truncate max-w-[210px]"
+                            title={u.email}
+                          >
+                            {u.email}
+                          </div>
                           {u.name && (
-                            <div className="text-xs text-slate-400">{u.name}</div>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Role */}
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeStyles}`}
-                      >
-                        {roleLabel}
-                      </span>
-                    </td>
-
-                    {/* Status */}
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {u.isSuspended ? (
-                        <div className="space-y-0.5">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/30">
-                            <Ban className="w-3 h-3" />
-                            Suspended
-                          </span>
-                          {u.suspendedReason && (
                             <div
-                              className="text-[11px] text-rose-300/80 max-w-[160px] truncate"
-                              title={u.suspendedReason}
+                              className="text-xs text-slate-400 truncate max-w-[210px]"
+                              title={u.name}
                             >
-                              {u.suspendedReason}
+                              {u.name}
                             </div>
                           )}
                         </div>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                          <CheckCircle2 className="w-3 h-3" />
-                          Active
-                        </span>
-                      )}
-                    </td>
-
-                    {/* Active Courses */}
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {u.courseCount > 0 ? (
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold">
-                          <BookOpen className="w-3.5 h-3.5" />
-                          {u.courseCount} {u.courseCount === 1 ? "Course" : "Courses"}
-                        </div>
-                      ) : (
-                        <span className="text-slate-500 text-xs font-mono">0 Courses</span>
-                      )}
-                    </td>
-
-                    {/* Last Login */}
-                    <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-400">
-                      <div className="inline-flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-slate-500" />
-                        <span className={!u.lastLoginAt ? "font-mono text-slate-500" : ""}>
-                          {formatDateTime(u.lastLoginAt)}
-                        </span>
                       </div>
                     </td>
 
-                    {/* Joined Date */}
-                    <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-400">
-                      <div className="inline-flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-slate-500" />
-                        {new Date(u.createdAt).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
+                    {/* Role & Status */}
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <div className="flex flex-col items-start gap-1">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeStyles}`}
+                        >
+                          {roleLabel}
+                        </span>
+                        {u.isSuspended ? (
+                          <span
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/30"
+                            title={u.suspendedReason || "Account suspended"}
+                          >
+                            <Ban className="w-3 h-3" />
+                            Suspended
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                            <CheckCircle2 className="w-3 h-3" />
+                            Active
+                          </span>
+                        )}
+                      </div>
+                    </td>
+
+                    {/* Courses */}
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      {u.courseCount > 0 ? (
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold whitespace-nowrap">
+                          <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                          <span>
+                            {u.courseCount} {u.courseCount === 1 ? "Course" : "Courses"}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-slate-500 text-xs font-mono whitespace-nowrap">
+                          0 Courses
+                        </span>
+                      )}
+                    </td>
+
+                    {/* Activity (Last Login + Joined Date stacked) */}
+                    <td className="px-4 py-3.5 whitespace-nowrap text-xs text-slate-400">
+                      <div className="flex flex-col gap-1">
+                        <div className="inline-flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                          <span className={!u.lastLoginAt ? "font-mono text-slate-500" : "text-slate-300"}>
+                            Last login: {formatDateTime(u.lastLoginAt)}
+                          </span>
+                        </div>
+                        <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
+                          <Calendar className="w-3 h-3 text-slate-600 shrink-0" />
+                          <span>
+                            Joined{" "}
+                            {new Date(u.createdAt).toLocaleDateString("en-US", {
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                            })}
+                          </span>
+                        </div>
                       </div>
                     </td>
 
                     {/* Actions */}
-                    <td className="px-6 py-4 whitespace-nowrap text-right">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-right">
                       {isSelf ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap">
                           <ShieldCheck className="w-3.5 h-3.5" />
                           Current Session
                         </span>
                       ) : (
-                        <div className="inline-flex items-center justify-end gap-2">
+                        <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
                           <select
                             aria-label={`Change role for ${u.email}`}
                             value={u.role}
                             disabled={isRowBusy}
                             onChange={(e) => handleRoleChange(u, e.target.value)}
-                            className="px-2.5 py-1.5 rounded-lg bg-[#070e1b] border border-slate-700 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer disabled:opacity-50"
+                            className="px-2 py-1.5 rounded-lg bg-[#070e1b] border border-slate-700 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer disabled:opacity-50"
                           >
                             <option value="PROGRAM_ADMIN">Program Admin</option>
                             <option value="INSTRUCTOR">Instructor</option>
@@ -375,7 +379,7 @@ export default function StaffDirectoryClient({
                                 targetSuspend: !u.isSuspended,
                               });
                             }}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer disabled:opacity-50 ${
+                            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer whitespace-nowrap disabled:opacity-50 ${
                               u.isSuspended
                                 ? "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
                                 : "bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border-amber-500/30"
@@ -395,7 +399,7 @@ export default function StaffDirectoryClient({
                             type="button"
                             disabled={isRowBusy}
                             onClick={() => setDeleteModalUser(u)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition cursor-pointer whitespace-nowrap disabled:opacity-50"
                             title={`Delete ${u.email}`}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
