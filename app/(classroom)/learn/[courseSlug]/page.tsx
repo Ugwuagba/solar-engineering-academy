@@ -25,6 +25,10 @@ export default async function ClassroomPage({
     redirect(`/login?callbackUrl=${encodeURIComponent(`/learn/${courseSlug}`)}`);
   }
 
+  if (session.user.isSuspended) {
+    redirect("/login?error=AccountSuspended");
+  }
+
   const course = await getCourseBySlug(courseSlug);
   if (!course) {
     notFound();

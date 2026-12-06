@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, Suspense } from "react";
-import { signIn, getSession } from "next-auth/react";
+import { useState, useEffect, Suspense } from "react";
+import { signIn, signOut, getSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ShieldAlert, ArrowRight, Lock, Mail, CheckCircle2, KeyRound } from "lucide-react";
@@ -14,11 +14,24 @@ function LoginForm() {
   const verifiedSuccess = searchParams.get("verified") === "true";
   const resetSuccess = searchParams.get("reset") === "success";
   const emailParam = searchParams.get("email") || "";
+  const errorParam = searchParams.get("error");
 
   const [email, setEmail] = useState(emailParam);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (errorParam === "AccountSuspended") {
+      signOut({ redirect: false }).catch(() => {});
+    }
+  }, [errorParam]);
+
+  const displayError =
+    error ||
+    (errorParam === "AccountSuspended"
+      ? "Your account has been suspended. Please contact the Super Admin."
+      : null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,7 +74,7 @@ function LoginForm() {
     }
   };
 
-  const isEmailUnverified = error?.toLowerCase().includes("verify your email");
+  const isEmailUnverified = displayError?.toLowerCase().includes("verify your email");
 
   return (
     <div className="glass-panel py-8 px-6 sm:px-8 rounded-2xl border border-slate-800 space-y-6">
@@ -79,11 +92,11 @@ function LoginForm() {
         </div>
       )}
 
-      {error && (
+      {displayError && (
         <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs space-y-2">
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
+            <span>{displayError}</span>
           </div>
           {isEmailUnverified && (
             <div className="pt-1">

@@ -17,6 +17,10 @@ interface EditPageProps {
 
 export default async function EditLandingPage({ params }: EditPageProps) {
   const session = await getServerSession(authOptions);
+  if (session?.user?.isSuspended) {
+    redirect("/login?error=AccountSuspended");
+  }
+
   const role = session?.user?.role;
 
   const isAuthorized =

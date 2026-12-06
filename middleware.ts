@@ -35,6 +35,14 @@ export default withAuth(
     }
 
     const role = token.role;
+
+    // 2b. Immediately block suspended accounts on protected routes
+    if (token.isSuspended) {
+      const suspendedUrl = new URL("/login", req.url);
+      suspendedUrl.searchParams.set("error", "AccountSuspended");
+      return NextResponse.redirect(suspendedUrl);
+    }
+
     const isLPEditor = role === Role.LP_EDITOR || role === "LP_EDITOR";
 
     // 3. LP_EDITOR role containment: can ONLY access /lp-admin/** and public /lp/**

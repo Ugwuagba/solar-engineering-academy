@@ -16,6 +16,10 @@ async function requireInstructorSession() {
     throw new Error("Unauthorized: You must be logged in to perform this action.");
   }
 
+  if (session.user.isSuspended) {
+    throw new Error("Account suspended: Action denied.");
+  }
+
   const role = session.user.role;
   if (role !== Role.INSTRUCTOR && role !== "INSTRUCTOR") {
     throw new Error("Unauthorized: Only users with the INSTRUCTOR role may perform this action.");
@@ -141,6 +145,10 @@ async function requireInstructorOrAdminSession() {
     throw new Error("Unauthorized: You must be logged in to perform this action.");
   }
 
+  if (session.user.isSuspended) {
+    throw new Error("Account suspended: Action denied.");
+  }
+
   const userRole = session.user.role as string;
   const isAllowed =
     userRole === "INSTRUCTOR" ||
@@ -257,9 +265,9 @@ export async function deleteInstructorCourse(
     revalidatePath("/super-admin/users");
 
     return { success: true, message: `Course "${course.title}" was deleted successfully.` };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error deleting course:", error);
-    return { success: false, error: error?.message || "Failed to delete course." };
+    return { success: false, error: error instanceof Error ? error.message : "Failed to delete course." };
   }
 }
 

@@ -3,7 +3,11 @@ import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { Role } from "@prisma/client";
-import { SerializedLandingPage } from "@/lib/landing-page-types";
+import {
+  LandingPageContent,
+  LandingPageMediaConfig,
+  SerializedLandingPage,
+} from "@/lib/landing-page-types";
 import LPAdminDashboardClient from "./LPAdminDashboardClient";
 
 export const metadata = {
@@ -13,6 +17,10 @@ export const metadata = {
 
 export default async function LPAdminDashboardPage() {
   const session = await getServerSession(authOptions);
+  if (session?.user?.isSuspended) {
+    redirect("/login?error=AccountSuspended");
+  }
+
   const role = session?.user?.role;
 
   const isAuthorized =
@@ -41,8 +49,8 @@ export default async function LPAdminDashboardPage() {
     showPlaceholders: p.showPlaceholders,
     whatsappUrl: p.whatsappUrl,
     metaPixelId: p.metaPixelId,
-    content: p.content as any,
-    media: p.media as any,
+    content: (p.content as unknown as LandingPageContent) || {},
+    media: (p.media as unknown as LandingPageMediaConfig) || {},
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
   }));

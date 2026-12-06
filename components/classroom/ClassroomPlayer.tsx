@@ -196,6 +196,75 @@ export default function ClassroomPlayer({
     hasSeekedInitialRef.current = false;
   }, [activeModuleIdx, activeLessonIdx]);
 
+  // Active watch-time telemetry (tracks visible tab time, flushes every 30s and on lesson switch/unmount/pagehide)
+  const watchSecondsRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!userId || userId === "seed-student-01" || userId === "seed-admin-01") {
+      return;
+    }
+
+    const courseIdForTelemetry = course.id || course.slug;
+    const lessonIdForTelemetry = currentLesson?.id || currentLessonIdentifier;
+    if (!courseIdForTelemetry || !lessonIdForTelemetry) {
+      return;
+    }
+
+    watchSecondsRef.current = 0;
+
+    const flushWatchTime = (useBeacon: boolean) => {
+      const totalAccumulated = Math.round(watchSecondsRef.current);
+      if (totalAccumulated < 1) return;
+      watchSecondsRef.current = 0;
+
+      // Clamp into chunks of 1..120s per API validation rules
+      let remaining = totalAccumulated;
+      while (remaining > 0) {
+        const chunk = Math.min(120, remaining);
+        remaining -= chunk;
+        const payload = JSON.stringify({
+          courseId: courseIdForTelemetry,
+          lessonId: lessonIdForTelemetry,
+          secondsDelta: chunk,
+        });
+
+        if (useBeacon && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+          const blob = new Blob([payload], { type: "application/json" });
+          const sent = navigator.sendBeacon("/api/telemetry/watch-time", blob);
+          if (sent) continue;
+        }
+
+        fetch("/api/telemetry/watch-time", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payload,
+          keepalive: true,
+        }).catch(() => {});
+      }
+    };
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        watchSecondsRef.current += 1;
+        if (watchSecondsRef.current >= 30) {
+          flushWatchTime(false);
+        }
+      }
+    }, 1000);
+
+    const handlePageHide = () => {
+      flushWatchTime(true);
+    };
+
+    window.addEventListener("pagehide", handlePageHide);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("pagehide", handlePageHide);
+      flushWatchTime(true);
+    };
+  }, [userId, course.id, course.slug, currentLesson?.id, currentLessonIdentifier]);
+
   // Periodic progress tracking and auto-complete at >= 90%
   const handleTimeUpdate = () => {
     const video = videoRef.current;

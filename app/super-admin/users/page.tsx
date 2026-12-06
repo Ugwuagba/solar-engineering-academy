@@ -5,6 +5,11 @@ import prisma from "@/lib/db";
 import { Role, CourseStatus } from "@prisma/client";
 import ActiveCoursesRoster from "./ActiveCoursesRoster";
 import ProvisionStaffForm from "./ProvisionStaffForm";
+import StaffDirectoryClient, { StaffDirectoryUser } from "./StaffDirectoryClient";
+import AuditTrailClient, {
+  SerializedAuditEntry,
+  StudentEngagementRow,
+} from "./AuditTrailClient";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -14,7 +19,6 @@ import {
   GraduationCap,
   Shield,
   Briefcase,
-  BookOpen,
   CreditCard,
   Receipt,
   Layers,
@@ -22,7 +26,8 @@ import {
   AlertCircle,
   ExternalLink,
   Edit,
-  Globe
+  Globe,
+  Activity
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -45,18 +50,23 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
     redirect("/login?callbackUrl=/super-admin/users");
   }
 
+  if (session.user.isSuspended) {
+    redirect("/login?error=AccountSuspended");
+  }
+
   const role = session.user.role;
   if (role !== Role.SUPER_ADMIN && role !== "SUPER_ADMIN") {
     redirect("/dashboard");
   }
 
-  // Resolve current active tab (?tab=staff | ?tab=learners | ?tab=financials | ?tab=courses | ?tab=landing-pages)
+  // Resolve current active tab (?tab=staff | ?tab=learners | ?tab=financials | ?tab=courses | ?tab=landing-pages | ?tab=audit)
   const resolvedParams = searchParams ? await searchParams : {};
   const activeTab =
     resolvedParams.tab === "learners" ||
     resolvedParams.tab === "financials" ||
     resolvedParams.tab === "courses" ||
-    resolvedParams.tab === "landing-pages"
+    resolvedParams.tab === "landing-pages" ||
+    resolvedParams.tab === "audit"
       ? resolvedParams.tab
       : "staff";
 
@@ -66,6 +76,7 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
     allPaymentsTotal,
     publishedCoursesCount,
     landingPagesCount,
+    auditLogsCount,
   ] = await Promise.all([
     prisma.user.findMany({
       select: {
@@ -74,6 +85,9 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
         email: true,
         role: true,
         isEmailVerified: true,
+        isSuspended: true,
+        suspendedReason: true,
+        lastLoginAt: true,
         createdAt: true,
         courses: {
           select: {
@@ -98,6 +112,7 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
       },
     }).catch(() => 0),
     prisma.landingPage.count().catch(() => 0),
+    prisma.auditLog.count().catch(() => 0),
   ]);
 
   const STAFF_ROLES = new Set<string>([
@@ -261,6 +276,183 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
     })),
   }));
 
+  const serializedStaffUsers: StaffDirectoryUser[] = staffUsers.map((u) => ({
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    role: String(u.role),
+    isSuspended: Boolean(u.isSuspended),
+    suspendedReason: u.suspendedReason ?? null,
+    lastLoginAt: u.lastLoginAt ? u.lastLoginAt.toISOString() : null,
+    createdAt: u.createdAt.toISOString(),
+    courseCount: u.courses?.length || 0,
+  }));
+
+  // Tab 6: Activity & Audit Trail (STRICTLY Super Admin only)
+  let serializedAuditEntries: SerializedAuditEntry[] = [];
+  let engagementRows: StudentEngagementRow[] = [];
+
+  if (activeTab === "audit") {
+    const [auditRows, courseSummaries, progressRows] = await Promise.all([
+      prisma.auditLog.findMany({
+        take: 300,
+        orderBy: { timestamp: "desc" },
+        include: {
+          actor: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              role: true,
+            },
+          },
+        },
+      }).catch(() => []),
+      prisma.course.findMany({
+        select: {
+          id: true,
+          code: true,
+          title: true,
+          modules: {
+            select: {
+              _count: { select: { lessons: true } },
+            },
+          },
+        },
+      }).catch(() => []),
+      prisma.lessonProgress.findMany({
+        where: {
+          OR: [
+            { watchTimeSeconds: { gt: 0 } },
+            { completed: true },
+          ],
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+          lesson: {
+            select: {
+              module: {
+                select: {
+                  courseId: true,
+                },
+              },
+            },
+          },
+        },
+      }).catch(() => []),
+    ]);
+
+    serializedAuditEntries = auditRows.map((row) => {
+      const detailsObj =
+        row.details && typeof row.details === "object" && !Array.isArray(row.details)
+          ? (row.details as Record<string, unknown>)
+          : {};
+
+      const fallbackEmail =
+        typeof detailsObj.email === "string"
+          ? detailsObj.email
+          : typeof detailsObj.actorEmail === "string"
+          ? detailsObj.actorEmail
+          : typeof detailsObj.performedBy === "string"
+          ? detailsObj.performedBy
+          : null;
+
+      const fallbackRole =
+        typeof detailsObj.role === "string" ? detailsObj.role : null;
+
+      const summaryParts: string[] = [];
+      if (detailsObj.previousRole && detailsObj.newRole) {
+        summaryParts.push(`${String(detailsObj.previousRole)} -> ${String(detailsObj.newRole)}`);
+      }
+      if (typeof detailsObj.reason === "string" && detailsObj.reason) {
+        summaryParts.push(`Reason: ${detailsObj.reason}`);
+      }
+      if (typeof detailsObj.reassignedCoursesCount === "number") {
+        summaryParts.push(`Reassigned courses: ${detailsObj.reassignedCoursesCount}`);
+      }
+      if (typeof detailsObj.title === "string" && detailsObj.title) {
+        summaryParts.push(detailsObj.title);
+      }
+      if (typeof detailsObj.feedback === "string" && detailsObj.feedback) {
+        summaryParts.push(`Feedback: ${detailsObj.feedback}`);
+      }
+      if (typeof detailsObj.provider === "string") {
+        summaryParts.push(`Sign-in (${detailsObj.provider})`);
+      }
+
+      return {
+        id: row.id,
+        timestamp: row.timestamp.toISOString(),
+        action: row.action,
+        resource: row.resource,
+        targetType: row.targetType ?? null,
+        targetId: row.targetId ?? null,
+        actorName: row.actor?.name ?? (typeof detailsObj.name === "string" ? detailsObj.name : null),
+        actorEmail: row.actor?.email ?? fallbackEmail,
+        actorRole: row.actor?.role ? String(row.actor.role) : fallbackRole,
+        detailsSummary:
+          summaryParts.length > 0
+            ? summaryParts.join(" • ")
+            : JSON.stringify(detailsObj),
+      };
+    });
+
+    const courseMap = new Map<
+      string,
+      { code: string; title: string; totalLessons: number }
+    >();
+    courseSummaries.forEach((c) => {
+      const totalLessons = c.modules.reduce(
+        (sum, m) => sum + (m._count?.lessons || 0),
+        0
+      );
+      courseMap.set(c.id, {
+        code: c.code,
+        title: c.title,
+        totalLessons,
+      });
+    });
+
+    const engagementMap = new Map<string, StudentEngagementRow>();
+    progressRows.forEach((lp) => {
+      const resolvedCourseId = lp.lesson?.module?.courseId || lp.courseId;
+      const key = `${lp.userId}::${resolvedCourseId}`;
+      const courseMeta = courseMap.get(resolvedCourseId);
+      const watchedDate = (lp.lastWatchedAt || lp.updatedAt).toISOString();
+
+      const existing = engagementMap.get(key);
+      if (!existing) {
+        engagementMap.set(key, {
+          key,
+          studentName: lp.user?.name || "Student Learner",
+          studentEmail: lp.user?.email || "Unknown",
+          courseTitle: courseMeta?.title || "Solar Engineering Course",
+          courseCode: courseMeta?.code || "COURSE",
+          totalWatchSeconds: lp.watchTimeSeconds || 0,
+          lessonsCompleted: lp.completed ? 1 : 0,
+          totalLessons: courseMeta?.totalLessons || 0,
+          lastWatchedAt: watchedDate,
+        });
+      } else {
+        existing.totalWatchSeconds += lp.watchTimeSeconds || 0;
+        if (lp.completed) existing.lessonsCompleted += 1;
+        if (watchedDate > existing.lastWatchedAt) {
+          existing.lastWatchedAt = watchedDate;
+        }
+      }
+    });
+
+    engagementRows = Array.from(engagementMap.values()).sort((a, b) =>
+      b.lastWatchedAt.localeCompare(a.lastWatchedAt)
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#070e1b] text-slate-100 p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto space-y-8">
@@ -342,7 +534,7 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
         </div>
 
         {/* ─── URL-Based Tab Navigation ─── */}
-        <div className="flex items-center gap-2 border-b border-slate-800 pb-1">
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-2">
           <Link
             href="/super-admin/users?tab=staff"
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border ${
@@ -417,6 +609,21 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
               {landingPagesCount}
             </span>
           </Link>
+
+          <Link
+            href="/super-admin/users?tab=audit"
+            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border ${
+              activeTab === "audit"
+                ? "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-md shadow-amber-500/5"
+                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
+            }`}
+          >
+            <Activity className="w-4 h-4" />
+            Activity &amp; Audit Trail
+            <span className="ml-1.5 px-2 py-0.5 rounded-full text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">
+              {auditLogsCount}
+            </span>
+          </Link>
         </div>
 
         {/* ═══════════════════════════════════════════════════════════════════════
@@ -427,117 +634,11 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
             {/* Staff Provisioning Form */}
             <ProvisionStaffForm />
 
-            {/* Staff Table */}
-            <div className="bg-[#0b1528] border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-                <div>
-                  <h2 className="text-lg font-bold text-white">Staff & Administrative Directory</h2>
-                  <p className="text-xs text-slate-400">
-                    Showing active platform administrators, program coordinators, and instructors.
-                  </p>
-                </div>
-                <span className="text-xs font-mono text-slate-400 bg-slate-900 px-3 py-1 rounded-lg border border-slate-800">
-                  {staffUsers.length} {staffUsers.length === 1 ? "Staff Member" : "Staff Members"}
-                </span>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-[#070e1b]/80 border-b border-slate-800 text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                    <tr>
-                      <th scope="col" className="px-6 py-3.5">User Email</th>
-                      <th scope="col" className="px-6 py-3.5">Role</th>
-                      <th scope="col" className="px-6 py-3.5">Active Courses</th>
-                      <th scope="col" className="px-6 py-3.5">Joined Date</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/60 font-normal">
-                    {staffUsers.length === 0 ? (
-                      <tr>
-                        <td colSpan={4} className="px-6 py-12 text-center text-slate-500">
-                          No staff accounts configured.
-                        </td>
-                      </tr>
-                    ) : (
-                      staffUsers.map((u) => {
-                        const roleStr = String(u.role);
-                        let badgeStyles = "bg-slate-800 text-slate-300 border-slate-700";
-                        let roleLabel = roleStr;
-
-                        if (roleStr === "SUPER_ADMIN") {
-                          badgeStyles = "bg-amber-500/10 text-amber-400 border-amber-500/30";
-                          roleLabel = "SUPER ADMIN";
-                        } else if (roleStr === "PROGRAM_ADMIN") {
-                          badgeStyles = "bg-sky-500/10 text-sky-400 border-sky-500/30";
-                          roleLabel = "PROGRAM ADMIN";
-                        } else if (roleStr === "INSTRUCTOR") {
-                          badgeStyles = "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
-                          roleLabel = "INSTRUCTOR";
-                        } else if (roleStr === "ADMIN") {
-                          badgeStyles = "bg-orange-500/10 text-orange-400 border-orange-500/30";
-                          roleLabel = "ADMIN";
-                        } else if (roleStr === "LP_EDITOR") {
-                          badgeStyles = "bg-purple-500/10 text-purple-400 border-purple-500/30";
-                          roleLabel = "LP EDITOR";
-                        }
-
-                        const courseCount = u.courses?.length || 0;
-
-                        return (
-                          <tr key={u.id} className="hover:bg-slate-800/30 transition-colors">
-                            {/* User Email */}
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-semibold text-xs flex items-center justify-center uppercase">
-                                  {u.email.charAt(0)}
-                                </div>
-                                <div>
-                                  <div className="font-medium text-white">{u.email}</div>
-                                  {u.name && (
-                                    <div className="text-xs text-slate-400">{u.name}</div>
-                                  )}
-                                </div>
-                              </div>
-                            </td>
-
-                            {/* Role */}
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeStyles}`}>
-                                {roleLabel}
-                              </span>
-                            </td>
-
-                            {/* Active Courses */}
-                            <td className="px-6 py-4 whitespace-nowrap">
-                              {courseCount > 0 ? (
-                                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold">
-                                  <BookOpen className="w-3.5 h-3.5" />
-                                  {courseCount} {courseCount === 1 ? "Course Assigned" : "Courses Assigned"}
-                                </div>
-                              ) : (
-                                <span className="text-slate-500 text-xs font-mono">0 Courses</span>
-                              )}
-                            </td>
-
-                            {/* Joined Date */}
-                            <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-400">
-                              <div className="inline-flex items-center gap-1.5">
-                                <Calendar className="w-3.5 h-3.5 text-slate-500" />
-                                {new Date(u.createdAt).toLocaleDateString("en-US", {
-                                  year: "numeric",
-                                  month: "short",
-                                  day: "numeric",
-                                })}
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            {/* Interactive Staff & Administrative Directory */}
+            <StaffDirectoryClient
+              staffUsers={serializedStaffUsers}
+              currentUserId={session.user.id}
+            />
           </div>
         )}
 
@@ -928,6 +1029,16 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
               </div>
             </div>
           </div>
+        )}
+
+        {/* ═══════════════════════════════════════════════════════════════════════
+            TAB 6: ACTIVITY & AUDIT TRAIL (?tab=audit) — SUPER ADMIN ONLY
+           ═══════════════════════════════════════════════════════════════════════ */}
+        {activeTab === "audit" && (
+          <AuditTrailClient
+            auditEntries={serializedAuditEntries}
+            engagementRows={engagementRows}
+          />
         )}
 
       </div>

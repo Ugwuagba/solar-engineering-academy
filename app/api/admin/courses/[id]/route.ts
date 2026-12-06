@@ -20,9 +20,9 @@ export async function DELETE(
       role === "INSTRUCTOR" ||
       role === "DIRECTOR";
 
-    if (!session?.user || !isAuthorized) {
+    if (!session?.user || !isAuthorized || session.user.isSuspended) {
       return NextResponse.json(
-        { error: "Unauthorized. Admin or Director privileges required." },
+        { error: session?.user?.isSuspended ? "Account suspended." : "Unauthorized. Admin or Director privileges required." },
         { status: 403 }
       );
     }
@@ -73,9 +73,32 @@ export async function DELETE(
       );
     }
 
-    // 3. Delete course (Prisma cascade relations clean up modules, lessons, quizzes, questions, cohorts, enrollments)
-    await prisma.course.delete({
-      where: { id: course.id },
+    // 3. Delete course and log audit trail
+    await prisma.$transaction(async (tx) => {
+      await tx.course.delete({
+        where: { id: course.id },
+      });
+
+      if (session.user.id && session.user.id !== "seed-admin-01") {
+        await tx.auditLog.create({
+          data: {
+            actorId: session.user.id,
+            action: "COURSE_DELETED",
+            resource: course.code || course.id,
+            targetType: "Course",
+            targetId: course.id,
+            details: {
+              courseId: course.id,
+              code: course.code,
+              title: course.title,
+              slug: course.slug,
+              deletedBy: session.user.email || session.user.id,
+              role: String(role || ""),
+              timestamp: new Date().toISOString(),
+            },
+          },
+        });
+      }
     });
 
     try {
@@ -98,12 +121,12 @@ export async function DELETE(
       },
       { status: 200 }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error deleting course in Admin Studio:", error);
     return NextResponse.json(
       {
         error: "Failed to delete course",
-        details: error?.message || "Internal server error",
+        details: error instanceof Error ? error.message : "Internal server error",
       },
       { status: 500 }
     );
@@ -125,9 +148,9 @@ export async function PATCH(
       role === "INSTRUCTOR" ||
       role === "DIRECTOR";
 
-    if (!session?.user || !isAuthorized) {
+    if (!session?.user || !isAuthorized || session.user.isSuspended) {
       return NextResponse.json(
-        { error: "Unauthorized. Admin or Instructor privileges required." },
+        { error: session?.user?.isSuspended ? "Account suspended." : "Unauthorized. Admin or Instructor privileges required." },
         { status: 403 }
       );
     }
@@ -166,17 +189,17 @@ export async function PATCH(
     }
 
     const body = await req.json();
-    const updateData: any = {};
+    const updateData: Record<string, unknown> = {};
 
     if (body.targetAudience !== undefined) {
       updateData.targetAudience = Array.isArray(body.targetAudience)
-        ? body.targetAudience.map((item: any) => String(item).trim()).filter(Boolean)
+        ? body.targetAudience.map((item: unknown) => String(item).trim()).filter(Boolean)
         : [];
     }
 
     if (body.requirements !== undefined) {
       updateData.requirements = Array.isArray(body.requirements)
-        ? body.requirements.map((item: any) => String(item).trim()).filter(Boolean)
+        ? body.requirements.map((item: unknown) => String(item).trim()).filter(Boolean)
         : [];
     }
 
@@ -209,6 +232,28 @@ export async function PATCH(
       data: updateData,
     });
 
+    if (session.user.id && session.user.id !== "seed-admin-01") {
+      await prisma.auditLog.create({
+        data: {
+          actorId: session.user.id,
+          action: "COURSE_UPDATED",
+          resource: updated.code || updated.id,
+          targetType: "Course",
+          targetId: updated.id,
+          details: {
+            courseId: updated.id,
+            code: updated.code,
+            title: updated.title,
+            status: updated.status,
+            isPublished: updated.isPublished,
+            updatedBy: session.user.email || session.user.id,
+            role: String(role || ""),
+            timestamp: new Date().toISOString(),
+          },
+        },
+      }).catch(() => {});
+    }
+
     try {
       revalidatePath("/");
       revalidatePath("/courses");
@@ -229,10 +274,10 @@ export async function PATCH(
       course: updated,
       message: "Course updated successfully",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error updating course:", error);
     return NextResponse.json(
-      { error: "Failed to update course", details: error?.message || "Internal server error" },
+      { error: "Failed to update course", details: error instanceof Error ? error.message : "Internal server error" },
       { status: 500 }
     );
   }

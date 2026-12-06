@@ -38,6 +38,10 @@ model User {
   passwordHash     String
   role             Role             @default(LEARNER)
   isEmailVerified  Boolean          @default(false)
+  isSuspended      Boolean          @default(false)
+  suspendedAt      DateTime?
+  suspendedReason  String?
+  lastLoginAt      DateTime?
   resetToken       String?          @unique
   resetTokenExpiry DateTime?
   enrollments      Enrollment[]
@@ -219,9 +223,11 @@ model LessonProgress {
   userId       String
   lessonId     String
   courseId     String
-  completed    Boolean  @default(false)
-  lastPosition Int      @default(0) // timestamp in seconds
-  updatedAt    DateTime @updatedAt
+  completed        Boolean   @default(false)
+  lastPosition     Int       @default(0) // timestamp in seconds
+  watchTimeSeconds Int       @default(0)
+  lastWatchedAt    DateTime?
+  updatedAt        DateTime  @updatedAt
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
@@ -233,13 +239,15 @@ model LessonProgress {
 // ─── Audit / Governance ───────────────────────────────────────────────────────
 
 model AuditLog {
-  id        String   @id @default(cuid())
-  timestamp DateTime @default(now())
-  actorId   String
-  actor     User     @relation(fields: [actorId], references: [id])
-  action    String // e.g. "PUBLISH_COURSE", "CHANGE_ROLE", "APPROVE_ENROLLMENT"
-  resource  String // e.g. "Course:clxyz123", "User:clxyz456"
-  details   Json // freeform metadata snapshot
+  id         String   @id @default(cuid())
+  timestamp  DateTime @default(now())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String // e.g. "PUBLISH_COURSE", "CHANGE_ROLE", "APPROVE_ENROLLMENT"
+  resource   String // e.g. "Course:clxyz123", "User:clxyz456"
+  targetType String?
+  targetId   String?
+  details    Json // freeform metadata snapshot
 
   @@index([actorId])
   @@index([timestamp])

@@ -3,7 +3,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { Role } from "@prisma/client";
+import { Role, Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import {
   LandingPageContent,
@@ -43,6 +43,10 @@ export async function requireLPEditorSession() {
     throw new Error("Unauthorized: Landing page editor permissions required.");
   }
 
+  if (session.user.isSuspended) {
+    throw new Error("Account suspended: Action denied.");
+  }
+
   return session;
 }
 
@@ -75,7 +79,7 @@ export async function createLandingPage(data: {
   slug: string;
   whatsappUrl?: string;
 }) {
-  await requireLPEditorSession();
+  const session = await requireLPEditorSession();
 
   const title = data.title?.trim();
   if (!title) {
@@ -237,7 +241,7 @@ export async function createLandingPage(data: {
         data.whatsappUrl?.trim() ||
         master?.whatsappUrl ||
         "https://chat.whatsapp.com/KOI7BGwsQot4AQgEXce0zF?s=cl&p=i&iam=2",
-      content: defaultContent as any,
+      content: defaultContent as unknown as Prisma.InputJsonValue,
       media: {
         heroImageUrl: "",
         heroCaption: "",
@@ -251,9 +255,28 @@ export async function createLandingPage(data: {
         showSection2Image2: true,
         aboutImageUrl: "",
         showAboutImage: true,
-      } as any,
+      } as unknown as Prisma.InputJsonValue,
     },
   });
+
+  if (session.user.id && session.user.id !== "seed-admin-01") {
+    await prisma.auditLog.create({
+      data: {
+        actorId: session.user.id,
+        action: "LP_CREATED",
+        resource: `/lp/${newPage.slug}`,
+        targetType: "LandingPage",
+        targetId: newPage.id,
+        details: {
+          pageId: newPage.id,
+          title: newPage.title,
+          slug: newPage.slug,
+          actorEmail: session.user.email || null,
+          timestamp: new Date().toISOString(),
+        },
+      },
+    }).catch(() => {});
+  }
 
   revalidatePath("/lp-admin");
   revalidatePath("/super-admin/users");
@@ -275,7 +298,7 @@ export async function updateLandingPage(
     media: LandingPageMediaConfig;
   }
 ) {
-  await requireLPEditorSession();
+  const session = await requireLPEditorSession();
 
   const existing = await prisma.landingPage.findUnique({
     where: { id },
@@ -310,10 +333,30 @@ export async function updateLandingPage(
       metaPixelId: data.metaPixelId?.trim() || null,
       isPublished: data.isPublished,
       showPlaceholders: data.showPlaceholders,
-      content: data.content as any,
-      media: data.media as any,
+      content: data.content as unknown as Prisma.InputJsonValue,
+      media: data.media as unknown as Prisma.InputJsonValue,
     },
   });
+
+  if (session.user.id && session.user.id !== "seed-admin-01") {
+    await prisma.auditLog.create({
+      data: {
+        actorId: session.user.id,
+        action: "LP_UPDATED",
+        resource: `/lp/${updated.slug}`,
+        targetType: "LandingPage",
+        targetId: updated.id,
+        details: {
+          pageId: updated.id,
+          title: updated.title,
+          slug: updated.slug,
+          isPublished: updated.isPublished,
+          actorEmail: session.user.email || null,
+          timestamp: new Date().toISOString(),
+        },
+      },
+    }).catch(() => {});
+  }
 
   revalidatePath("/lp-admin");
   revalidatePath(`/lp-admin/${id}/edit`);
@@ -330,7 +373,7 @@ export async function duplicateLandingPage(
   newTitleInput: string,
   clearMediaForPlaceholders: boolean = true
 ) {
-  await requireLPEditorSession();
+  const session = await requireLPEditorSession();
 
   const source = await prisma.landingPage.findUnique({
     where: { id: pageId },
@@ -350,7 +393,7 @@ export async function duplicateLandingPage(
     throw new Error(`A landing page with slug '/lp/${cleanSlug}' already exists.`);
   }
 
-  const sourceMedia = (source.media as any) || {};
+  const sourceMedia = (source.media as unknown as Partial<LandingPageMediaConfig>) || {};
   const newMedia = clearMediaForPlaceholders
     ? {
         heroImageUrl: "",
@@ -376,10 +419,30 @@ export async function duplicateLandingPage(
       showPlaceholders: false,
       whatsappUrl: source.whatsappUrl,
       metaPixelId: source.metaPixelId,
-      content: source.content as any,
-      media: newMedia as any,
+      content: source.content as unknown as Prisma.InputJsonValue,
+      media: newMedia as unknown as Prisma.InputJsonValue,
     },
   });
+
+  if (session.user.id && session.user.id !== "seed-admin-01") {
+    await prisma.auditLog.create({
+      data: {
+        actorId: session.user.id,
+        action: "LP_DUPLICATED",
+        resource: `/lp/${duplicated.slug}`,
+        targetType: "LandingPage",
+        targetId: duplicated.id,
+        details: {
+          pageId: duplicated.id,
+          sourcePageId: source.id,
+          title: duplicated.title,
+          slug: duplicated.slug,
+          actorEmail: session.user.email || null,
+          timestamp: new Date().toISOString(),
+        },
+      },
+    }).catch(() => {});
+  }
 
   revalidatePath("/lp-admin");
   revalidatePath("/super-admin/users");
@@ -393,7 +456,7 @@ export async function bulkDuplicateLandingPages(
   duplicates: Array<{ title: string; slug: string }>,
   clearMediaForPlaceholders: boolean = true
 ) {
-  await requireLPEditorSession();
+  const session = await requireLPEditorSession();
 
   if (!duplicates || duplicates.length === 0) {
     throw new Error("Please specify at least one landing page to create.");
@@ -440,7 +503,7 @@ export async function bulkDuplicateLandingPages(
     throw new Error(`The following URL slugs are already in use: ${conflicts}. Please choose unique names.`);
   }
 
-  const sourceMedia = (source.media as any) || {};
+  const sourceMedia = (source.media as unknown as Partial<LandingPageMediaConfig>) || {};
   const newMedia = clearMediaForPlaceholders
     ? {
         heroImageUrl: "",
@@ -469,12 +532,31 @@ export async function bulkDuplicateLandingPages(
           showPlaceholders: false,
           whatsappUrl: source.whatsappUrl,
           metaPixelId: source.metaPixelId,
-          content: source.content as any,
-          media: newMedia as any,
+          content: source.content as unknown as Prisma.InputJsonValue,
+          media: newMedia as unknown as Prisma.InputJsonValue,
         },
       })
     )
   );
+
+  if (session.user.id && session.user.id !== "seed-admin-01") {
+    await prisma.auditLog.create({
+      data: {
+        actorId: session.user.id,
+        action: "LP_BULK_DUPLICATED",
+        resource: `${cleanedEntries.length} pages`,
+        targetType: "LandingPage",
+        targetId: sourcePageId,
+        details: {
+          sourcePageId,
+          count: cleanedEntries.length,
+          slugs: cleanedEntries.map((e) => e.slug),
+          actorEmail: session.user.email || null,
+          timestamp: new Date().toISOString(),
+        },
+      },
+    }).catch(() => {});
+  }
 
   revalidatePath("/lp-admin");
   revalidatePath("/super-admin/users");
@@ -486,7 +568,7 @@ export async function bulkDuplicateLandingPages(
 }
 
 export async function togglePublishLandingPage(id: string) {
-  await requireLPEditorSession();
+  const session = await requireLPEditorSession();
 
   const page = await prisma.landingPage.findUnique({
     where: { id },
@@ -503,6 +585,26 @@ export async function togglePublishLandingPage(id: string) {
     },
   });
 
+  if (session.user.id && session.user.id !== "seed-admin-01") {
+    await prisma.auditLog.create({
+      data: {
+        actorId: session.user.id,
+        action: "LP_PUBLISH_TOGGLED",
+        resource: `/lp/${page.slug}`,
+        targetType: "LandingPage",
+        targetId: page.id,
+        details: {
+          pageId: page.id,
+          title: page.title,
+          slug: page.slug,
+          isPublished: updated.isPublished,
+          actorEmail: session.user.email || null,
+          timestamp: new Date().toISOString(),
+        },
+      },
+    }).catch(() => {});
+  }
+
   revalidatePath("/lp-admin");
   revalidatePath("/super-admin/users");
   revalidatePath(`/lp/${page.slug}`);
@@ -511,7 +613,7 @@ export async function togglePublishLandingPage(id: string) {
 }
 
 export async function deleteLandingPage(id: string) {
-  await requireLPEditorSession();
+  const session = await requireLPEditorSession();
 
   const page = await prisma.landingPage.findUnique({
     where: { id },
@@ -528,6 +630,25 @@ export async function deleteLandingPage(id: string) {
   await prisma.landingPage.delete({
     where: { id },
   });
+
+  if (session.user.id && session.user.id !== "seed-admin-01") {
+    await prisma.auditLog.create({
+      data: {
+        actorId: session.user.id,
+        action: "LP_DELETED",
+        resource: `/lp/${page.slug}`,
+        targetType: "LandingPage",
+        targetId: page.id,
+        details: {
+          pageId: page.id,
+          title: page.title,
+          slug: page.slug,
+          actorEmail: session.user.email || null,
+          timestamp: new Date().toISOString(),
+        },
+      },
+    }).catch(() => {});
+  }
 
   revalidatePath("/lp-admin");
   revalidatePath("/super-admin/users");

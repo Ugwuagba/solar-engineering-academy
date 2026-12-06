@@ -13,6 +13,7 @@ declare module "next-auth" {
       email?: string | null;
       image?: string | null;
       role: Role | string;
+      isSuspended?: boolean;
     };
   }
 
@@ -21,6 +22,7 @@ declare module "next-auth" {
     name?: string | null;
     email?: string | null;
     role: Role | string;
+    isSuspended?: boolean;
   }
 }
 
@@ -28,6 +30,7 @@ declare module "next-auth/jwt" {
   interface JWT {
     id?: string;
     role?: Role | string;
+    isSuspended?: boolean;
   }
 }
 
@@ -69,6 +72,9 @@ export const authOptions: NextAuthOptions = {
             foundUserInDb = true;
             const isValid = await bcrypt.compare(credentials.password, user.passwordHash);
             if (isValid) {
+              if (user.isSuspended) {
+                throw new Error("Your account has been suspended. Please contact the Super Admin.");
+              }
               if (!user.isEmailVerified) {
                 throw new Error("Please verify your email before logging in.");
               }
@@ -77,11 +83,16 @@ export const authOptions: NextAuthOptions = {
                 name: user.name,
                 email: user.email,
                 role: (user.role as Role) ?? Role.LEARNER,
+                isSuspended: Boolean(user.isSuspended),
               };
             }
           }
         } catch (authError: unknown) {
-          if (authError instanceof Error && authError.message === "Please verify your email before logging in.") {
+          if (
+            authError instanceof Error &&
+            (authError.message === "Please verify your email before logging in." ||
+              authError.message === "Your account has been suspended. Please contact the Super Admin.")
+          ) {
             throw authError;
           }
           // Live database might not be initialized yet in local dev
@@ -98,6 +109,7 @@ export const authOptions: NextAuthOptions = {
               name: "Lead Solar Engineer (Director)",
               email: "admin@solaracademy.org",
               role: "ADMIN",
+              isSuspended: false,
             };
           }
 
@@ -110,6 +122,7 @@ export const authOptions: NextAuthOptions = {
               name: "Alex Rivera, EIT",
               email: "student@solaracademy.org",
               role: "STUDENT",
+              isSuspended: false,
             };
           }
         }
@@ -123,6 +136,27 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.id = user.id;
         token.role = user.role;
+        token.isSuspended = Boolean(user.isSuspended);
+      } else if (
+        token.id &&
+        token.id !== "seed-admin-01" &&
+        token.id !== "seed-student-01"
+      ) {
+        try {
+          const dbUser = await prisma.user.findUnique({
+            where: { id: token.id },
+            select: { isSuspended: true, role: true },
+          });
+          if (!dbUser) {
+            // Deleted users lose access immediately
+            token.isSuspended = true;
+          } else {
+            token.isSuspended = Boolean(dbUser.isSuspended);
+            token.role = dbUser.role;
+          }
+        } catch {
+          // Preserve existing token claims if transient DB error occurs
+        }
       }
       return token;
     },
@@ -130,8 +164,44 @@ export const authOptions: NextAuthOptions = {
       if (session.user) {
         session.user.id = token.id as string;
         session.user.role = (token.role as Role) ?? Role.LEARNER;
+        session.user.isSuspended = Boolean(token.isSuspended);
       }
       return session;
+    },
+  },
+  events: {
+    async signIn({ user, account }) {
+      if (!user?.id || user.id === "seed-admin-01" || user.id === "seed-student-01") {
+        return;
+      }
+      const loginTime = new Date();
+      try {
+        await prisma.$transaction([
+          prisma.user.update({
+            where: { id: user.id },
+            data: { lastLoginAt: loginTime },
+          }),
+          prisma.auditLog.create({
+            data: {
+              actorId: user.id,
+              action: "USER_LOGIN",
+              resource: user.email || user.id,
+              targetType: "User",
+              targetId: user.id,
+              details: {
+                userId: user.id,
+                email: user.email || null,
+                name: user.name || null,
+                role: String(user.role || Role.LEARNER),
+                provider: account?.provider || "credentials",
+                timestamp: loginTime.toISOString(),
+              },
+            },
+          }),
+        ]);
+      } catch (err) {
+        console.error("[Auth signIn Event Error]:", err);
+      }
     },
   },
 };

@@ -53,9 +53,9 @@ export async function POST(req: NextRequest) {
       isInstructor ||
       (role as string) === "DIRECTOR";
 
-    if (!session?.user?.id || !isAuthorized) {
+    if (!session?.user?.id || !isAuthorized || session.user.isSuspended) {
       return NextResponse.json(
-        { error: "Unauthorized. Admin or Instructor privileges required." },
+        { error: session?.user?.isSuspended ? "Account suspended." : "Unauthorized. Admin or Instructor privileges required." },
         { status: 403 }
       );
     }
@@ -231,6 +231,7 @@ export async function POST(req: NextRequest) {
     };
 
     let savedCourse;
+    let isNewCourse = false;
 
     // 3. Update existing course or create new
     if (targetId) {
@@ -265,6 +266,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (!savedCourse) {
+      isNewCourse = true;
       savedCourse = await prisma.course.create({
         data: {
           ...courseData,
@@ -273,6 +275,34 @@ export async function POST(req: NextRequest) {
           },
         },
       });
+    }
+
+    if (session.user.id !== "seed-admin-01") {
+      const actionType = isPublishing
+        ? "COURSE_PUBLISHED"
+        : isNewCourse
+        ? "COURSE_CREATED"
+        : "COURSE_UPDATED";
+
+      await prisma.auditLog.create({
+        data: {
+          actorId: session.user.id,
+          action: actionType,
+          resource: savedCourse.code || savedCourse.id,
+          targetType: "Course",
+          targetId: savedCourse.id,
+          details: {
+            courseId: savedCourse.id,
+            code: savedCourse.code,
+            title: savedCourse.title,
+            status: savedCourse.status,
+            isPublished: savedCourse.isPublished,
+            actorEmail: session.user.email || null,
+            role: String(role || ""),
+            timestamp: new Date().toISOString(),
+          },
+        },
+      }).catch(() => {});
     }
 
     try {

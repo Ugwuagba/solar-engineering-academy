@@ -16,6 +16,10 @@ async function requireProgramOrSuperAdmin() {
     throw new Error("Unauthorized: Authentication required.");
   }
 
+  if (session.user.isSuspended) {
+    throw new Error("Account suspended: Action denied.");
+  }
+
   const role = session.user.role;
   const isSuperAdmin = role === Role.SUPER_ADMIN || role === "SUPER_ADMIN";
   const isProgramAdmin =
