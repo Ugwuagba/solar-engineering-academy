@@ -370,21 +370,40 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
       if (detailsObj.previousRole && detailsObj.newRole) {
         summaryParts.push(`${String(detailsObj.previousRole)} -> ${String(detailsObj.newRole)}`);
       }
-      if (typeof detailsObj.reason === "string" && detailsObj.reason) {
+      const isRevisionRequest = row.action === "COURSE_REVISION_REQUESTED";
+      if (
+        !isRevisionRequest &&
+        row.action !== "COURSE_SUBMITTED" &&
+        typeof detailsObj.reason === "string" &&
+        detailsObj.reason
+      ) {
         summaryParts.push(`Reason: ${detailsObj.reason}`);
       }
       if (typeof detailsObj.reassignedCoursesCount === "number") {
         summaryParts.push(`Reassigned courses: ${detailsObj.reassignedCoursesCount}`);
       }
-      if (typeof detailsObj.title === "string" && detailsObj.title) {
-        summaryParts.push(detailsObj.title);
-      }
-      if (typeof detailsObj.feedback === "string" && detailsObj.feedback) {
-        summaryParts.push(`Feedback: ${detailsObj.feedback}`);
+      const titleValue =
+        typeof detailsObj.courseTitle === "string" && detailsObj.courseTitle.trim()
+          ? detailsObj.courseTitle.trim()
+          : typeof detailsObj.title === "string" && detailsObj.title.trim()
+          ? detailsObj.title.trim()
+          : null;
+      if (titleValue) {
+        summaryParts.push(titleValue);
       }
       if (typeof detailsObj.provider === "string") {
         summaryParts.push(`Sign-in (${detailsObj.provider})`);
       }
+
+      let rawSummary =
+        summaryParts.length > 0
+          ? summaryParts.join(" • ")
+          : typeof row.details === "string"
+          ? row.details
+          : titleValue || row.resource;
+
+      // Strip any feedback/notes clauses defensively
+      rawSummary = rawSummary.replace(/\s*[•·|]?\s*Feedback:.*$/i, "").trim();
 
       return {
         id: row.id,
@@ -396,10 +415,7 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
         actorName: row.actor?.name ?? (typeof detailsObj.name === "string" ? detailsObj.name : null),
         actorEmail: row.actor?.email ?? fallbackEmail,
         actorRole: row.actor?.role ? String(row.actor.role) : fallbackRole,
-        detailsSummary:
-          summaryParts.length > 0
-            ? summaryParts.join(" • ")
-            : JSON.stringify(detailsObj),
+        detailsSummary: rawSummary || row.resource,
       };
     });
 
@@ -454,8 +470,8 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#070e1b] text-slate-100 p-4 sm:p-5 lg:p-6">
-      <div className="max-w-[1400px] mx-auto space-y-8">
+    <div className="min-h-screen bg-[#070e1b] text-slate-100 py-5 sm:py-6">
+      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 space-y-8">
         
         {/* ─── Header Bar ─── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
@@ -537,13 +553,13 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
         <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-800 pb-2">
           <Link
             href="/super-admin/users?tab=staff"
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
               activeTab === "staff"
                 ? "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-md shadow-amber-500/5"
                 : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
             }`}
           >
-            <Shield className="w-4 h-4 shrink-0" />
+            <Shield className="w-3.5 h-3.5 shrink-0" />
             Staff Governance
             <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
               {staffCount}
@@ -552,13 +568,13 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
 
           <Link
             href="/super-admin/users?tab=learners"
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
               activeTab === "learners"
                 ? "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-md shadow-amber-500/5"
                 : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
             }`}
           >
-            <GraduationCap className="w-4 h-4 shrink-0" />
+            <GraduationCap className="w-3.5 h-3.5 shrink-0" />
             Enrolled Learners
             <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
               {learnersCount}
@@ -567,13 +583,13 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
 
           <Link
             href="/super-admin/users?tab=financials"
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
               activeTab === "financials"
                 ? "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-md shadow-amber-500/5"
                 : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
             }`}
           >
-            <CreditCard className="w-4 h-4 shrink-0" />
+            <CreditCard className="w-3.5 h-3.5 shrink-0" />
             Payment Receipts
             <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
               ₦{totalRevenue.toLocaleString()}
@@ -582,13 +598,13 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
 
           <Link
             href="/super-admin/users?tab=courses"
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
               activeTab === "courses"
                 ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-md shadow-emerald-500/5"
                 : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
             }`}
           >
-            <GraduationCap className="w-4 h-4 shrink-0" />
+            <GraduationCap className="w-3.5 h-3.5 shrink-0" />
             Active Courses &amp; Rosters
             <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
               {publishedCoursesCount}
@@ -597,13 +613,13 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
 
           <Link
             href="/super-admin/users?tab=landing-pages"
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
               activeTab === "landing-pages"
                 ? "bg-sky-500/10 text-sky-400 border-sky-500/30 shadow-md shadow-sky-500/5"
                 : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
             }`}
           >
-            <Layers className="w-4 h-4 shrink-0" />
+            <Layers className="w-3.5 h-3.5 shrink-0" />
             Landing Pages
             <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
               {landingPagesCount}
@@ -612,13 +628,13 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
 
           <Link
             href="/super-admin/users?tab=audit"
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
               activeTab === "audit"
                 ? "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-md shadow-amber-500/5"
                 : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
             }`}
           >
-            <Activity className="w-4 h-4 shrink-0" />
+            <Activity className="w-3.5 h-3.5 shrink-0" />
             Activity &amp; Audit Trail
             <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
               {auditLogsCount}

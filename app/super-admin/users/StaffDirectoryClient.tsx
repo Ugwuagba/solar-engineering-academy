@@ -232,17 +232,17 @@ export default function StaffDirectoryClient({
         <table className="w-full text-left text-sm">
           <thead className="bg-[#070e1b]/80 border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
             <tr>
-              <th scope="col" className="px-4 py-3">User Email</th>
-              <th scope="col" className="px-4 py-3">Role &amp; Status</th>
-              <th scope="col" className="px-4 py-3">Courses</th>
-              <th scope="col" className="px-4 py-3">Activity</th>
-              <th scope="col" className="px-4 py-3 text-right">Actions</th>
+              <th scope="col" className="px-3 py-3">User Email</th>
+              <th scope="col" className="px-3 py-3">Role &amp; Status</th>
+              <th scope="col" className="px-3 py-3">Courses</th>
+              <th scope="col" className="px-3 py-3">Activity</th>
+              <th scope="col" className="px-3 py-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800/60 font-normal">
             {staffUsers.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-12 text-center text-slate-500">
+                <td colSpan={5} className="px-3 py-12 text-center text-slate-500">
                   No staff accounts configured.
                 </td>
               </tr>
@@ -255,21 +255,21 @@ export default function StaffDirectoryClient({
                 return (
                   <tr key={u.id} className="hover:bg-slate-800/30 transition-colors">
                     {/* Staff Member */}
-                    <td className="px-4 py-3.5 whitespace-nowrap">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-semibold text-xs flex items-center justify-center uppercase shrink-0">
                           {u.email.charAt(0)}
                         </div>
-                        <div className="min-w-0">
+                        <div className="min-w-0 max-w-[210px]">
                           <div
-                            className="font-medium text-white text-xs sm:text-sm truncate max-w-[210px]"
+                            className="font-medium text-white text-xs sm:text-sm truncate"
                             title={u.email}
                           >
                             {u.email}
                           </div>
                           {u.name && (
                             <div
-                              className="text-xs text-slate-400 truncate max-w-[210px]"
+                              className="text-xs text-slate-400 truncate"
                               title={u.name}
                             >
                               {u.name}
@@ -280,7 +280,7 @@ export default function StaffDirectoryClient({
                     </td>
 
                     {/* Role & Status */}
-                    <td className="px-4 py-3.5 whitespace-nowrap">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       <div className="flex flex-col items-start gap-1">
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeStyles}`}
@@ -305,9 +305,9 @@ export default function StaffDirectoryClient({
                     </td>
 
                     {/* Courses */}
-                    <td className="px-4 py-3.5 whitespace-nowrap">
+                    <td className="px-3 py-3 whitespace-nowrap">
                       {u.courseCount > 0 ? (
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-semibold whitespace-nowrap">
                           <BookOpen className="w-3.5 h-3.5 shrink-0" />
                           <span>
                             {u.courseCount} {u.courseCount === 1 ? "Course" : "Courses"}
@@ -315,18 +315,18 @@ export default function StaffDirectoryClient({
                         </div>
                       ) : (
                         <span className="text-slate-500 text-xs font-mono whitespace-nowrap">
-                          0 Courses
+                          0
                         </span>
                       )}
                     </td>
 
                     {/* Activity (Last Login + Joined Date stacked) */}
-                    <td className="px-4 py-3.5 whitespace-nowrap text-xs text-slate-400">
-                      <div className="flex flex-col gap-1">
+                    <td className="px-3 py-3 whitespace-nowrap text-xs text-slate-400">
+                      <div className="flex flex-col gap-0.5">
                         <div className="inline-flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                          <Clock className="w-3 h-3 text-slate-500 shrink-0" />
                           <span className={!u.lastLoginAt ? "font-mono text-slate-500" : "text-slate-300"}>
-                            Last login: {formatDateTime(u.lastLoginAt)}
+                            Last: {formatDateTime(u.lastLoginAt)}
                           </span>
                         </div>
                         <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
@@ -344,7 +344,7 @@ export default function StaffDirectoryClient({
                     </td>
 
                     {/* Actions */}
-                    <td className="px-4 py-3.5 whitespace-nowrap text-right">
+                    <td className="px-3 py-3 whitespace-nowrap text-right">
                       {isSelf ? (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap">
                           <ShieldCheck className="w-3.5 h-3.5" />
@@ -357,7 +357,7 @@ export default function StaffDirectoryClient({
                             value={u.role}
                             disabled={isRowBusy}
                             onChange={(e) => handleRoleChange(u, e.target.value)}
-                            className="px-2 py-1.5 rounded-lg bg-[#070e1b] border border-slate-700 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer disabled:opacity-50"
+                            className="max-w-[125px] px-2 py-1 rounded-lg bg-[#070e1b] border border-slate-700 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer disabled:opacity-50"
                           >
                             <option value="PROGRAM_ADMIN">Program Admin</option>
                             <option value="INSTRUCTOR">Instructor</option>
@@ -379,7 +379,7 @@ export default function StaffDirectoryClient({
                                 targetSuspend: !u.isSuspended,
                               });
                             }}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer whitespace-nowrap disabled:opacity-50 ${
+                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer whitespace-nowrap disabled:opacity-50 ${
                               u.isSuspended
                                 ? "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
                                 : "bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border-amber-500/30"
@@ -399,7 +399,7 @@ export default function StaffDirectoryClient({
                             type="button"
                             disabled={isRowBusy}
                             onClick={() => setDeleteModalUser(u)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition cursor-pointer whitespace-nowrap disabled:opacity-50"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition cursor-pointer whitespace-nowrap disabled:opacity-50"
                             title={`Delete ${u.email}`}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
