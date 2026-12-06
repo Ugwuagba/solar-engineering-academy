@@ -67,6 +67,7 @@ export default async function ProgramAdminStudentsPage() {
         id: s.id,
         name: s.name,
         email: s.email,
+        whatsappNumber: s.whatsappNumber ?? null,
         role: s.role,
         isEmailVerified: s.isEmailVerified,
         createdAt: s.createdAt.toISOString(),
@@ -92,6 +93,7 @@ export default async function ProgramAdminStudentsPage() {
             id: true,
             name: true,
             email: true,
+            whatsappNumber: true,
           },
         },
         course: {
@@ -119,6 +121,7 @@ export default async function ProgramAdminStudentsPage() {
               id: e.user.id,
               name: e.user.name,
               email: e.user.email,
+              whatsappNumber: e.user.whatsappNumber ?? null,
             }
           : undefined,
         course: e.course

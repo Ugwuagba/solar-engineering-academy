@@ -47,6 +47,13 @@ export async function POST(req: NextRequest) {
     const name = session.user.name || "Student Candidate";
     const userId = session.user.id;
 
+    const dbCustomer = await prisma.user
+      .findUnique({
+        where: { id: userId },
+        select: { whatsappNumber: true },
+      })
+      .catch(() => null);
+
     const appUrl =
       process.env.NEXT_PUBLIC_APP_URL ||
       req.nextUrl.origin ||
@@ -100,6 +107,9 @@ export async function POST(req: NextRequest) {
       customer: {
         email,
         name,
+        ...(dbCustomer?.whatsappNumber
+          ? { phonenumber: dbCustomer.whatsappNumber }
+          : {}),
       },
       meta: {
         courseId: dbCourse.id,

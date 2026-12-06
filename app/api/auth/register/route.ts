@@ -2,14 +2,28 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/db";
 import { sendEmail, getOtpEmailTemplate } from "@/lib/mail";
+import { normalizeWhatsAppNumber } from "@/lib/whatsapp";
 
 export async function POST(req: Request) {
   try {
-    const { name, email, password } = await req.json();
+    const { name, email, whatsappNumber, password } = await req.json();
 
     if (!email || !password) {
       return NextResponse.json(
         { error: "Email and password are required." },
+        { status: 400 }
+      );
+    }
+
+    const normalizedWhatsApp = normalizeWhatsAppNumber(
+      typeof whatsappNumber === "string" ? whatsappNumber : ""
+    );
+    if (!normalizedWhatsApp) {
+      return NextResponse.json(
+        {
+          error:
+            "Please provide a valid WhatsApp number (e.g. 0803 123 4567 or +234 803 123 4567).",
+        },
         { status: 400 }
       );
     }
@@ -44,6 +58,7 @@ export async function POST(req: Request) {
         where: { id: existing.id },
         data: {
           name: name?.trim() || existing.name || "Candidate",
+          whatsappNumber: normalizedWhatsApp,
           passwordHash,
         },
       });
@@ -53,6 +68,7 @@ export async function POST(req: Request) {
         data: {
           name: name?.trim() || "Candidate",
           email: normalizedEmail,
+          whatsappNumber: normalizedWhatsApp,
           passwordHash,
           role: "STUDENT",
           isEmailVerified: false,

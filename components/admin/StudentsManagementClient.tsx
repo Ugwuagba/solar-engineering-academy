@@ -14,13 +14,16 @@ import {
   TrendingUp, 
   GraduationCap,
   X,
-  UserCheck
+  UserCheck,
+  MessageCircle
 } from "lucide-react";
+import { buildWhatsAppChatUrl } from "@/lib/whatsapp";
 
 export interface RegisteredUser {
   id: string;
   name: string | null;
   email: string;
+  whatsappNumber?: string | null;
   role: string;
   isEmailVerified: boolean;
   createdAt: string;
@@ -47,6 +50,7 @@ export interface PaidEnrollment {
     id: string;
     name: string | null;
     email: string;
+    whatsappNumber?: string | null;
   };
   course?: {
     id: string;
@@ -83,7 +87,8 @@ export default function StudentsManagementClient({
     return initialStudents.filter((student) => {
       const name = (student.name || "").toLowerCase();
       const email = student.email.toLowerCase();
-      return name.includes(q) || email.includes(q);
+      const whatsapp = (student.whatsappNumber || "").toLowerCase();
+      return name.includes(q) || email.includes(q) || whatsapp.includes(q);
     });
   }, [initialStudents, searchQuery]);
 
@@ -93,11 +98,13 @@ export default function StudentsManagementClient({
     return initialEnrollments.filter((enrollment) => {
       const userName = (enrollment.user?.name || "").toLowerCase();
       const userEmail = (enrollment.user?.email || "").toLowerCase();
+      const userWhatsapp = (enrollment.user?.whatsappNumber || "").toLowerCase();
       const courseTitle = (enrollment.course?.title || "").toLowerCase();
       const courseCode = (enrollment.course?.code || "").toLowerCase();
       return (
         userName.includes(q) ||
         userEmail.includes(q) ||
+        userWhatsapp.includes(q) ||
         courseTitle.includes(q) ||
         courseCode.includes(q)
       );
@@ -123,33 +130,60 @@ export default function StudentsManagementClient({
       : "0%";
   }, [initialEnrollments, completedEnrollmentsCount]);
 
-  // CSV Export Handler
+  // CSV Export Handler (formats phone numbers as Excel-safe text)
+  const formatCsvTextPhone = (phone?: string | null) => {
+    if (!phone) return `"Not provided"`;
+    const safe = phone.replace(/"/g, '""');
+    return `"=""${safe}"""`;
+  };
+
   const handleExportCsv = () => {
     const today = new Date().toISOString().slice(0, 10);
 
     if (activeTab === "users") {
-      const headers = ["Full Name", "Email", "Verification Status", "Date Registered", "Courses Enrolled Count"];
+      const headers = [
+        "Full Name",
+        "Email",
+        "WhatsApp Number",
+        "Verification Status",
+        "Date Registered",
+        "Courses Enrolled Count",
+      ];
       const rows = filteredStudents.map((s) => [
         `"${(s.name || "Candidate").replace(/"/g, '""')}"`,
         `"${s.email.replace(/"/g, '""')}"`,
+        formatCsvTextPhone(s.whatsappNumber),
         `"${s.isEmailVerified ? "Verified" : "Pending Verification"}"`,
         `"${new Date(s.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}"`,
         `"${s.enrollments?.length || 0}"`,
       ]);
 
-      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-      const encodedUri = encodeURI(csvContent);
+      const blob = new Blob([[headers.join(","), ...rows.map((r) => r.join(","))].join("\n")], {
+        type: "text/csv;charset=utf-8;",
+      });
+      const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
+      link.setAttribute("href", url);
       link.setAttribute("download", `subway-schools-registered-users-${today}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     } else {
-      const headers = ["Student Name", "Email", "Course Code", "Course Title", "Amount Paid (NGN)", "Payment Date", "Access Status"];
+      const headers = [
+        "Student Name",
+        "Email",
+        "WhatsApp Number",
+        "Course Code",
+        "Course Title",
+        "Amount Paid (NGN)",
+        "Payment Date",
+        "Access Status",
+      ];
       const rows = filteredEnrollments.map((e) => [
         `"${(e.user?.name || "Student").replace(/"/g, '""')}"`,
         `"${(e.user?.email || "N/A").replace(/"/g, '""')}"`,
+        formatCsvTextPhone(e.user?.whatsappNumber),
         `"${(e.course?.code || "N/A").replace(/"/g, '""')}"`,
         `"${(e.course?.title || "N/A").replace(/"/g, '""')}"`,
         `"₦${(e.course?.price || 0).toLocaleString()}"`,
@@ -157,14 +191,17 @@ export default function StudentsManagementClient({
         `"${e.status || "ACTIVE"}"`,
       ]);
 
-      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-      const encodedUri = encodeURI(csvContent);
+      const blob = new Blob([[headers.join(","), ...rows.map((r) => r.join(","))].join("\n")], {
+        type: "text/csv;charset=utf-8;",
+      });
+      const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
+      link.setAttribute("href", url);
       link.setAttribute("download", `subway-schools-paid-enrollments-${today}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     }
   };
 
@@ -308,7 +345,11 @@ export default function StudentsManagementClient({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={activeTab === "users" ? "Search by candidate name or email..." : "Search by student, email, or course..."}
+                placeholder={
+                  activeTab === "users"
+                    ? "Search by name, email, or WhatsApp..."
+                    : "Search by student, email, WhatsApp, or course..."
+                }
                 className="w-full pl-9 pr-9 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-[#2B82C9] focus:ring-1 focus:ring-[#2B82C9] bg-slate-50/50"
               />
               {searchQuery && (
@@ -331,12 +372,13 @@ export default function StudentsManagementClient({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-mono uppercase tracking-wider">
-                    <th className="py-3.5 px-6 font-bold">Avatar &amp; Full Name</th>
-                    <th className="py-3.5 px-6 font-bold">Email Address</th>
-                    <th className="py-3.5 px-6 font-bold">Verification Status</th>
-                    <th className="py-3.5 px-6 font-bold">Date Registered</th>
-                    <th className="py-3.5 px-6 font-bold text-right">Courses Enrolled</th>
+                  <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-mono uppercase tracking-wider text-[11px]">
+                    <th className="py-3 px-3.5 font-bold">Candidate</th>
+                    <th className="py-3 px-3.5 font-bold">Email Address</th>
+                    <th className="py-3 px-3.5 font-bold">WhatsApp</th>
+                    <th className="py-3 px-3.5 font-bold">Status</th>
+                    <th className="py-3 px-3.5 font-bold">Registered</th>
+                    <th className="py-3 px-3.5 font-bold text-right">Courses</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -348,16 +390,20 @@ export default function StudentsManagementClient({
                         .slice(0, 2)
                         .join("")
                         .toUpperCase();
+                      const chatUrl = buildWhatsAppChatUrl(
+                        student.whatsappNumber,
+                        `Hello ${student.name || "there"}, reaching out from Subway Schools...`
+                      );
 
                       return (
                         <tr key={student.id} className="hover:bg-slate-50/70 transition-colors">
-                          <td className="py-4 px-6">
-                            <div className="flex items-center gap-3">
-                              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-600 to-sky-400 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-xs">
+                          <td className="py-3 px-3.5">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-sky-400 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-xs">
                                 {initials || "ST"}
                               </div>
-                              <div>
-                                <span className="font-bold text-slate-900 block text-sm">
+                              <div className="min-w-0 max-w-[165px]">
+                                <span className="font-bold text-slate-900 block text-xs sm:text-sm truncate" title={student.name || "Candidate"}>
                                   {student.name || "Candidate"}
                                 </span>
                                 <span className="text-[11px] text-slate-400 font-mono">
@@ -367,25 +413,51 @@ export default function StudentsManagementClient({
                             </div>
                           </td>
 
-                          <td className="py-4 px-6">
-                            <span className="font-mono text-slate-700">{student.email}</span>
+                          <td className="py-3 px-3.5">
+                            <span className="font-mono text-slate-700 block truncate max-w-[195px]" title={student.email}>
+                              {student.email}
+                            </span>
                           </td>
 
-                          <td className="py-4 px-6">
+                          <td className="py-3 px-3.5 whitespace-nowrap">
+                            {student.whatsappNumber && chatUrl ? (
+                              <div className="inline-flex items-center gap-2">
+                                <span className="font-mono text-slate-700 text-[11px]">
+                                  {student.whatsappNumber}
+                                </span>
+                                <a
+                                  href={chatUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition-colors"
+                                  title={`Chat with ${student.name || student.email} on WhatsApp`}
+                                >
+                                  <MessageCircle className="w-3 h-3" />
+                                  <span>Chat</span>
+                                </a>
+                              </div>
+                            ) : (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
+                                Not provided
+                              </span>
+                            )}
+                          </td>
+
+                          <td className="py-3 px-3.5 whitespace-nowrap">
                             {student.isEmailVerified ? (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono">
                                 <CheckCircle2 className="w-3 h-3" />
                                 Verified
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 font-mono">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 font-mono">
                                 <Clock className="w-3 h-3" />
                                 Pending
                               </span>
                             )}
                           </td>
 
-                          <td className="py-4 px-6 text-slate-600 font-mono">
+                          <td className="py-3 px-3.5 text-slate-600 font-mono whitespace-nowrap">
                             {new Date(student.createdAt).toLocaleDateString("en-US", {
                               year: "numeric",
                               month: "short",
@@ -393,8 +465,8 @@ export default function StudentsManagementClient({
                             })}
                           </td>
 
-                          <td className="py-4 px-6 text-right">
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold font-mono bg-blue-50 text-[#2B82C9] border border-blue-200">
+                          <td className="py-3 px-3.5 text-right whitespace-nowrap">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-bold font-mono bg-blue-50 text-[#2B82C9] border border-blue-200">
                               {student.enrollments?.length || 0} {student.enrollments?.length === 1 ? "Program" : "Programs"}
                             </span>
                           </td>
@@ -403,7 +475,7 @@ export default function StudentsManagementClient({
                     })
                   ) : (
                     <tr>
-                      <td colSpan={5} className="py-12 text-center text-slate-400">
+                      <td colSpan={6} className="py-12 text-center text-slate-400">
                         <Users className="w-8 h-8 mx-auto mb-2 text-slate-300" />
                         <p className="text-sm font-semibold text-slate-600">No students match your query</p>
                         <p className="text-xs text-slate-400 mt-1">Try adjusting your search criteria</p>
@@ -420,13 +492,13 @@ export default function StudentsManagementClient({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-mono uppercase tracking-wider">
-                    <th className="py-3.5 px-6 font-bold">Student Candidate</th>
-                    <th className="py-3.5 px-6 font-bold">Email Address</th>
-                    <th className="py-3.5 px-6 font-bold">Enrolled Program</th>
-                    <th className="py-3.5 px-6 font-bold">Amount Paid</th>
-                    <th className="py-3.5 px-6 font-bold">Payment Date</th>
-                    <th className="py-3.5 px-6 font-bold text-right">Access Status</th>
+                  <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-600 font-mono uppercase tracking-wider text-[11px]">
+                    <th className="py-3 px-3 font-bold">Student</th>
+                    <th className="py-3 px-3 font-bold">Email &amp; WhatsApp</th>
+                    <th className="py-3 px-3 font-bold">Enrolled Program</th>
+                    <th className="py-3 px-3 font-bold">Amount</th>
+                    <th className="py-3 px-3 font-bold">Date</th>
+                    <th className="py-3 px-3 font-bold text-right">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -438,49 +510,77 @@ export default function StudentsManagementClient({
                         .slice(0, 2)
                         .join("")
                         .toUpperCase();
+                      const studentDisplayName = enrollment.user?.name || "Student Candidate";
+                      const chatUrl = buildWhatsAppChatUrl(
+                        enrollment.user?.whatsappNumber,
+                        `Hello ${studentDisplayName}, reaching out from Subway Schools...`
+                      );
 
                       return (
                         <tr key={enrollment.id} className="hover:bg-slate-50/70 transition-colors">
-                          <td className="py-4 px-6">
-                            <div className="flex items-center gap-3">
-                              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-400 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-xs">
+                          <td className="py-3 px-3">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-400 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-xs">
                                 {initials || "ST"}
                               </div>
-                              <div>
-                                <span className="font-bold text-slate-900 block text-sm">
-                                  {enrollment.user?.name || "Student Candidate"}
+                              <div className="min-w-0 max-w-[155px]">
+                                <span className="font-bold text-slate-900 block text-xs sm:text-sm truncate" title={studentDisplayName}>
+                                  {studentDisplayName}
                                 </span>
                                 <span className="text-[11px] text-slate-400 font-mono">
-                                  Progression: {enrollment.progressPercent || 0}%
+                                  Progress: {enrollment.progressPercent || 0}%
                                 </span>
                               </div>
                             </div>
                           </td>
 
-                          <td className="py-4 px-6">
-                            <span className="font-mono text-slate-700">
-                              {enrollment.user?.email || "N/A"}
-                            </span>
+                          <td className="py-3 px-3">
+                            <div className="space-y-1">
+                              <span className="font-mono text-slate-700 block truncate max-w-[205px]" title={enrollment.user?.email || "N/A"}>
+                                {enrollment.user?.email || "N/A"}
+                              </span>
+                              {enrollment.user?.whatsappNumber && chatUrl ? (
+                                <div className="inline-flex items-center gap-1.5">
+                                  <span className="font-mono text-[11px] text-slate-500">
+                                    {enrollment.user.whatsappNumber}
+                                  </span>
+                                  <a
+                                    href={chatUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] transition-colors"
+                                    title={`Chat with ${studentDisplayName} on WhatsApp`}
+                                  >
+                                    <MessageCircle className="w-3 h-3" />
+                                    <span>Chat</span>
+                                  </a>
+                                </div>
+                              ) : (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
+                                  Not provided
+                                </span>
+                              )}
+                            </div>
                           </td>
 
-                          <td className="py-4 px-6">
+                          <td className="py-3 px-3">
                             <div>
                               <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-50 text-[#2B82C9] border border-blue-200 mb-0.5">
                                 {enrollment.course?.code || "COURSE"}
                               </span>
-                              <span className="font-bold text-slate-900 block text-xs line-clamp-1 max-w-xs">
+                              <span className="font-bold text-slate-900 block text-xs line-clamp-1 max-w-[200px]" title={enrollment.course?.title || "Enrolled Technical Program"}>
                                 {enrollment.course?.title || "Enrolled Technical Program"}
                               </span>
                             </div>
                           </td>
 
-                          <td className="py-4 px-6">
-                            <span className="font-black text-slate-900 font-mono text-sm">
+                          <td className="py-3 px-3 whitespace-nowrap">
+                            <span className="font-black text-slate-900 font-mono text-xs sm:text-sm">
                               ₦{(enrollment.course?.price || 0).toLocaleString()}
                             </span>
                           </td>
 
-                          <td className="py-4 px-6 text-slate-600 font-mono">
+                          <td className="py-3 px-3 text-slate-600 font-mono whitespace-nowrap">
                             {new Date(enrollment.enrolledAt).toLocaleDateString("en-US", {
                               year: "numeric",
                               month: "short",
@@ -488,8 +588,8 @@ export default function StudentsManagementClient({
                             })}
                           </td>
 
-                          <td className="py-4 px-6 text-right">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono">
+                          <td className="py-3 px-3 text-right whitespace-nowrap">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono">
                               <CheckCircle2 className="w-3 h-3" />
                               {enrollment.status || "ACTIVE"}
                             </span>

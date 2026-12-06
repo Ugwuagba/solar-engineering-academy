@@ -7,13 +7,16 @@ import {
   ChevronDown,
   CheckCircle,
   ExternalLink,
-  BookOpen
+  BookOpen,
+  MessageCircle
 } from "lucide-react";
+import { buildWhatsAppChatUrl } from "@/lib/whatsapp";
 
 export interface EnrolledStudentData {
   id: string;
   name: string;
   email: string;
+  whatsappNumber?: string | null;
   enrolledAt: string;
   status: string;
   progressPercent: number;
@@ -161,11 +164,12 @@ export default function ActiveCoursesRoster({ courses }: ActiveCoursesRosterProp
                         <table className="w-full text-left text-xs">
                           <thead className="bg-slate-900/90 border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                             <tr>
-                              <th scope="col" className="px-4 py-2.5">STUDENT</th>
-                              <th scope="col" className="px-4 py-2.5">EMAIL ADDRESS</th>
-                              <th scope="col" className="px-4 py-2.5">ENROLLED DATE</th>
-                              <th scope="col" className="px-4 py-2.5">STATUS</th>
-                              <th scope="col" className="px-4 py-2.5 text-right">PROGRESS</th>
+                              <th scope="col" className="px-3 py-2.5">STUDENT</th>
+                              <th scope="col" className="px-3 py-2.5">EMAIL ADDRESS</th>
+                              <th scope="col" className="px-3 py-2.5">WHATSAPP</th>
+                              <th scope="col" className="px-3 py-2.5">ENROLLED DATE</th>
+                              <th scope="col" className="px-3 py-2.5">STATUS</th>
+                              <th scope="col" className="px-3 py-2.5 text-right">PROGRESS</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-800/60">
@@ -175,24 +179,54 @@ export default function ActiveCoursesRoster({ courses }: ActiveCoursesRosterProp
                                 month: "short",
                                 day: "numeric",
                               });
+                              const chatUrl = buildWhatsAppChatUrl(
+                                enrollment.whatsappNumber,
+                                `Hello ${enrollment.name || "there"}, reaching out from Subway Schools...`
+                              );
 
                               return (
                                 <tr key={enrollment.id} className="hover:bg-slate-800/40 transition-colors">
-                                  <td className="px-4 py-2.5 font-medium text-slate-200">
-                                    {enrollment.name}
+                                  <td className="px-3 py-2.5 font-medium text-slate-200">
+                                    <span className="block truncate max-w-[160px]" title={enrollment.name}>
+                                      {enrollment.name}
+                                    </span>
                                   </td>
-                                  <td className="px-4 py-2.5 font-mono text-slate-300">
-                                    {enrollment.email}
+                                  <td className="px-3 py-2.5 font-mono text-slate-300">
+                                    <span className="block truncate max-w-[200px]" title={enrollment.email}>
+                                      {enrollment.email}
+                                    </span>
                                   </td>
-                                  <td className="px-4 py-2.5 text-slate-400">
+                                  <td className="px-3 py-2.5 whitespace-nowrap">
+                                    {enrollment.whatsappNumber && chatUrl ? (
+                                      <div className="inline-flex items-center gap-1.5">
+                                        <span className="font-mono text-slate-300">
+                                          {enrollment.whatsappNumber}
+                                        </span>
+                                        <a
+                                          href={chatUrl}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 font-semibold text-[10px] transition-colors"
+                                        >
+                                          <MessageCircle className="w-3 h-3" />
+                                          <span>Chat</span>
+                                        </a>
+                                      </div>
+                                    ) : (
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] bg-slate-800/80 text-slate-500 border border-slate-700/80">
+                                        Not provided
+                                      </span>
+                                    )}
+                                  </td>
+                                  <td className="px-3 py-2.5 text-slate-400 whitespace-nowrap">
                                     {enrolledDateFormatted}
                                   </td>
-                                  <td className="px-4 py-2.5">
+                                  <td className="px-3 py-2.5 whitespace-nowrap">
                                     <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                                       {enrollment.status}
                                     </span>
                                   </td>
-                                  <td className="px-4 py-2.5 text-right font-mono text-slate-300">
+                                  <td className="px-3 py-2.5 text-right font-mono text-slate-300 whitespace-nowrap">
                                     {enrollment.progressPercent}%
                                   </td>
                                 </tr>

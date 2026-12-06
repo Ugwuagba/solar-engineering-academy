@@ -68,6 +68,7 @@ export default async function InstructorStudioPage() {
               id: true,
               name: true,
               email: true,
+              whatsappNumber: true,
             },
           },
           progresses: {
@@ -105,8 +106,11 @@ export default async function InstructorStudioPage() {
   const feedbackMap: Record<string, string> = {};
   for (const log of revisionLogs) {
     if (!feedbackMap[log.resource]) {
-      const details = log.details as any;
-      if (details?.feedback) {
+      const details =
+        log.details && typeof log.details === "object" && !Array.isArray(log.details)
+          ? (log.details as Record<string, unknown>)
+          : null;
+      if (typeof details?.feedback === "string" && details.feedback) {
         feedbackMap[log.resource] = details.feedback;
       }
     }
@@ -169,6 +173,7 @@ export default async function InstructorStudioPage() {
         userId: e.userId,
         name: e.user?.name || "Student Learner",
         email: e.user?.email || "No email available",
+        whatsappNumber: e.user?.whatsappNumber ?? null,
         image: null,
         enrolledAt: e.enrolledAt.toISOString(),
         status: e.status || "ACTIVE",

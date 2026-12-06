@@ -16,16 +16,19 @@ import {
   Search,
   Filter,
   CreditCard,
-  GraduationCap
+  GraduationCap,
+  MessageCircle
 } from "lucide-react";
 import DeleteCourseButton from "./DeleteCourseButton";
 import { submitForApproval } from "./actions/course-actions";
+import { buildWhatsAppChatUrl } from "@/lib/whatsapp";
 
 export interface InstructorRosterStudent {
   id: string; // enrollment id
   userId: string;
   name: string;
   email: string;
+  whatsappNumber?: string | null;
   image?: string | null;
   enrolledAt: string;
   status: string;
@@ -108,6 +111,7 @@ export default function InstructorCoursesAndRosters({
         !q ||
         s.name.toLowerCase().includes(q) ||
         s.email.toLowerCase().includes(q) ||
+        (s.whatsappNumber || "").toLowerCase().includes(q) ||
         s.courseTitle.toLowerCase().includes(q) ||
         s.courseCode.toLowerCase().includes(q);
       return matchesCourse && matchesSearch;
@@ -119,9 +123,9 @@ export default function InstructorCoursesAndRosters({
     startTransition(async () => {
       try {
         await submitForApproval(courseId);
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Failed to submit course for approval:", err);
-        alert(err?.message || "Failed to submit course for approval.");
+        alert(err instanceof Error ? err.message : "Failed to submit course for approval.");
       } finally {
         setSubmittingCourseId(null);
       }
@@ -434,12 +438,12 @@ export default function InstructorCoursesAndRosters({
                             <table className="w-full text-left text-xs">
                               <thead className="bg-[#0b1528] border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                                 <tr>
-                                  <th scope="col" className="px-4 py-2.5">STUDENT NAME</th>
-                                  <th scope="col" className="px-4 py-2.5">EMAIL ADDRESS</th>
-                                  <th scope="col" className="px-4 py-2.5">AMOUNT PAID</th>
-                                  <th scope="col" className="px-4 py-2.5">PAYMENT STATUS</th>
-                                  <th scope="col" className="px-4 py-2.5">ENROLLED DATE</th>
-                                  <th scope="col" className="px-4 py-2.5 text-right">PROGRESS %</th>
+                                  <th scope="col" className="px-3 py-2.5">STUDENT NAME</th>
+                                  <th scope="col" className="px-3 py-2.5">EMAIL &amp; WHATSAPP</th>
+                                  <th scope="col" className="px-3 py-2.5">AMOUNT PAID</th>
+                                  <th scope="col" className="px-3 py-2.5">PAYMENT STATUS</th>
+                                  <th scope="col" className="px-3 py-2.5">ENROLLED DATE</th>
+                                  <th scope="col" className="px-3 py-2.5 text-right">PROGRESS %</th>
                                 </tr>
                               </thead>
                               <tbody className="divide-y divide-slate-800/60">
@@ -451,6 +455,10 @@ export default function InstructorCoursesAndRosters({
                                     month: "short",
                                     day: "numeric",
                                   });
+                                  const chatUrl = buildWhatsAppChatUrl(
+                                    student.whatsappNumber,
+                                    `Hello ${student.name || "there"}, reaching out from Subway Schools...`
+                                  );
 
                                   return (
                                     <tr
@@ -458,29 +466,55 @@ export default function InstructorCoursesAndRosters({
                                       className="hover:bg-slate-800/30 transition-colors"
                                     >
                                       {/* Name */}
-                                      <td className="px-4 py-2.5 font-medium text-slate-200">
-                                        <div className="flex items-center gap-2.5">
+                                      <td className="px-3 py-2.5 font-medium text-slate-200">
+                                        <div className="flex items-center gap-2">
                                           <div className="w-6 h-6 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-semibold text-[10px] flex items-center justify-center uppercase shrink-0">
                                             {student.name.charAt(0)}
                                           </div>
-                                          <span>{student.name}</span>
+                                          <span className="truncate max-w-[150px]" title={student.name}>
+                                            {student.name}
+                                          </span>
                                         </div>
                                       </td>
 
-                                      {/* Email */}
-                                      <td className="px-4 py-2.5 font-mono text-slate-300">
-                                        {student.email}
+                                      {/* Email & WhatsApp */}
+                                      <td className="px-3 py-2.5">
+                                        <div className="space-y-1">
+                                          <span className="font-mono text-slate-300 block truncate max-w-[200px]" title={student.email}>
+                                            {student.email}
+                                          </span>
+                                          {student.whatsappNumber && chatUrl ? (
+                                            <div className="inline-flex items-center gap-1.5">
+                                              <span className="font-mono text-[11px] text-slate-400">
+                                                {student.whatsappNumber}
+                                              </span>
+                                              <a
+                                                href={chatUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 font-semibold text-[10px] transition-colors"
+                                              >
+                                                <MessageCircle className="w-3 h-3" />
+                                                <span>Chat</span>
+                                              </a>
+                                            </div>
+                                          ) : (
+                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-slate-800/80 text-slate-500 border border-slate-700/80">
+                                              Not provided
+                                            </span>
+                                          )}
+                                        </div>
                                       </td>
 
                                       {/* Amount Paid */}
-                                      <td className="px-4 py-2.5 font-mono font-semibold text-emerald-400">
+                                      <td className="px-3 py-2.5 font-mono font-semibold text-emerald-400 whitespace-nowrap">
                                         {student.amountPaid > 0
                                           ? `₦${student.amountPaid.toLocaleString()}`
                                           : "₦0"}
                                       </td>
 
                                       {/* Payment Status */}
-                                      <td className="px-4 py-2.5">
+                                      <td className="px-3 py-2.5 whitespace-nowrap">
                                         {student.isPaid ? (
                                           <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                                             PAID
@@ -497,12 +531,12 @@ export default function InstructorCoursesAndRosters({
                                       </td>
 
                                       {/* Enrolled Date */}
-                                      <td className="px-4 py-2.5 text-slate-400">
+                                      <td className="px-3 py-2.5 text-slate-400 whitespace-nowrap">
                                         {enrolledDateFormatted}
                                       </td>
 
                                       {/* Progress */}
-                                      <td className="px-4 py-2.5 text-right font-mono">
+                                      <td className="px-3 py-2.5 text-right font-mono whitespace-nowrap">
                                         <div className="flex items-center justify-end gap-2">
                                           <span className="text-slate-300">
                                             {student.progressPercent}%
@@ -544,7 +578,7 @@ export default function InstructorCoursesAndRosters({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by student name, email, or track..."
+                placeholder="Search by student name, email, WhatsApp, or track..."
                 className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50"
               />
             </div>
@@ -589,12 +623,12 @@ export default function InstructorCoursesAndRosters({
               <table className="w-full text-left text-xs">
                 <thead className="bg-[#070e1b] border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                   <tr>
-                    <th scope="col" className="px-6 py-3.5">STUDENT NAME</th>
-                    <th scope="col" className="px-6 py-3.5">EMAIL ADDRESS</th>
-                    <th scope="col" className="px-6 py-3.5">COURSE PAID FOR</th>
-                    <th scope="col" className="px-6 py-3.5">AMOUNT PAID</th>
-                    <th scope="col" className="px-6 py-3.5">PAYMENT DATE</th>
-                    <th scope="col" className="px-6 py-3.5 text-right">PROGRESS %</th>
+                    <th scope="col" className="px-4 py-3">STUDENT NAME</th>
+                    <th scope="col" className="px-4 py-3">EMAIL &amp; WHATSAPP</th>
+                    <th scope="col" className="px-4 py-3">COURSE PAID FOR</th>
+                    <th scope="col" className="px-4 py-3">AMOUNT PAID</th>
+                    <th scope="col" className="px-4 py-3">PAYMENT DATE</th>
+                    <th scope="col" className="px-4 py-3 text-right">PROGRESS %</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 font-normal">
@@ -606,6 +640,10 @@ export default function InstructorCoursesAndRosters({
                       month: "short",
                       day: "numeric",
                     });
+                    const chatUrl = buildWhatsAppChatUrl(
+                      student.whatsappNumber,
+                      `Hello ${student.name || "there"}, reaching out from Subway Schools...`
+                    );
 
                     return (
                       <tr
@@ -613,40 +651,68 @@ export default function InstructorCoursesAndRosters({
                         className="hover:bg-slate-800/25 transition-colors"
                       >
                         {/* Student Name */}
-                        <td className="px-6 py-3.5 font-medium text-slate-200">
+                        <td className="px-4 py-3 font-medium text-slate-200">
                           <div className="flex items-center gap-2.5">
                             <div className="w-7 h-7 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-semibold text-xs flex items-center justify-center uppercase shrink-0">
                               {student.name.charAt(0)}
                             </div>
-                            <span className="font-semibold text-white">{student.name}</span>
+                            <span className="font-semibold text-white truncate max-w-[160px]" title={student.name}>
+                              {student.name}
+                            </span>
                           </div>
                         </td>
 
-                        {/* Email Address */}
-                        <td className="px-6 py-3.5 font-mono text-slate-300">
-                          {student.email}
+                        {/* Email & WhatsApp */}
+                        <td className="px-4 py-3">
+                          <div className="space-y-1">
+                            <span className="font-mono text-slate-300 block truncate max-w-[210px]" title={student.email}>
+                              {student.email}
+                            </span>
+                            {student.whatsappNumber && chatUrl ? (
+                              <div className="inline-flex items-center gap-1.5">
+                                <span className="font-mono text-[11px] text-slate-400">
+                                  {student.whatsappNumber}
+                                </span>
+                                <a
+                                  href={chatUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 font-semibold text-[10px] transition-colors"
+                                >
+                                  <MessageCircle className="w-3 h-3" />
+                                  <span>Chat</span>
+                                </a>
+                              </div>
+                            ) : (
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] bg-slate-800/80 text-slate-500 border border-slate-700/80">
+                                Not provided
+                              </span>
+                            )}
+                          </div>
                         </td>
 
                         {/* Course Paid For */}
-                        <td className="px-6 py-3.5">
-                          <div className="text-slate-200 font-medium">{student.courseTitle}</div>
+                        <td className="px-4 py-3">
+                          <div className="text-slate-200 font-medium truncate max-w-[200px]" title={student.courseTitle}>
+                            {student.courseTitle}
+                          </div>
                           <span className="font-mono text-[10px] text-amber-400 bg-amber-500/10 px-1.5 py-0.2 rounded border border-amber-500/20">
                             {student.courseCode}
                           </span>
                         </td>
 
                         {/* Amount Paid */}
-                        <td className="px-6 py-3.5 font-mono font-bold text-emerald-400">
+                        <td className="px-4 py-3 font-mono font-bold text-emerald-400 whitespace-nowrap">
                           ₦{student.amountPaid.toLocaleString()}
                         </td>
 
                         {/* Payment Date */}
-                        <td className="px-6 py-3.5 text-slate-400">
+                        <td className="px-4 py-3 text-slate-400 whitespace-nowrap">
                           {paymentDateFormatted}
                         </td>
 
                         {/* Progress */}
-                        <td className="px-6 py-3.5 text-right font-mono">
+                        <td className="px-4 py-3 text-right font-mono whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
                             <span className="text-slate-300 font-semibold">
                               {student.progressPercent}%

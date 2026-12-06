@@ -3,6 +3,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/db";
 import Link from "next/link";
+import { Role } from "@prisma/client";
+import WhatsAppCaptureModal from "@/components/classroom/WhatsAppCaptureModal";
 import { 
   GraduationCap, 
   BookOpen, 
@@ -30,6 +32,29 @@ export default async function ClassroomDashboardPage() {
   }
 
   const userId = session.user.id;
+
+  const dbUser =
+    userId !== "seed-student-01" && userId !== "seed-admin-01"
+      ? await prisma.user.findUnique({
+          where: { id: userId },
+          select: { role: true, whatsappNumber: true, isSuspended: true },
+        })
+      : null;
+
+  if (dbUser?.isSuspended || session.user.isSuspended) {
+    redirect("/login?error=AccountSuspended");
+  }
+
+  const effectiveRole = dbUser?.role || session.user.role;
+  const isStudentAccount =
+    effectiveRole === Role.STUDENT ||
+    effectiveRole === "STUDENT" ||
+    effectiveRole === Role.LEARNER ||
+    effectiveRole === "LEARNER";
+
+  const needsWhatsAppCapture = Boolean(
+    dbUser && isStudentAccount && !dbUser.whatsappNumber
+  );
 
   // 1. Fetch all ACTIVE enrollments with courses, modules and lessons
   const enrollments = await prisma.enrollment.findMany({
@@ -68,7 +93,11 @@ export default async function ClassroomDashboardPage() {
   // 3. Process courses with computed progress metrics
   const enrolledCourses = enrollments.map((enrollment) => {
     const course = enrollment.course;
-    const allLessons: any[] = [];
+    const allLessons: Array<{
+      id: string;
+      title: string;
+      moduleTitle: string;
+    }> = [];
     (course.modules || []).forEach((m) => {
       (m.lessons || []).forEach((l) => {
         allLessons.push({
@@ -81,7 +110,7 @@ export default async function ClassroomDashboardPage() {
     const totalLessons = allLessons.length;
     let completedLessons = 0;
     let nextLessonSlug = "";
-    let resumeLesson = allLessons[0] || null;
+    let resumeLesson: (typeof allLessons)[number] | null = allLessons[0] || null;
 
     allLessons.forEach((l) => {
       const prog = progressMap.get(l.id);
@@ -105,7 +134,7 @@ export default async function ClassroomDashboardPage() {
       title: course.title,
       slug: course.slug,
       instructor: course.instructorName || "Engr. Asanga (Certified Solar Professional)",
-      thumbnailUrl: course.thumbnailUrl || (course as any).imageUrl || "",
+      thumbnailUrl: course.thumbnailUrl || "",
       contactHours: course.contactHours || 40,
       totalLessons,
       completedLessons,
@@ -117,6 +146,7 @@ export default async function ClassroomDashboardPage() {
 
   return (
     <div className="min-h-screen bg-slate-50/60 pb-20">
+      {needsWhatsAppCapture && <WhatsAppCaptureModal />}
       {/* 1. Classroom Top Banner */}
       <div className="bg-slate-900 border-b border-slate-800 text-white py-10 lg:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -27,8 +27,10 @@ import {
   ExternalLink,
   Edit,
   Globe,
-  Activity
+  Activity,
+  MessageCircle
 } from "lucide-react";
+import { buildWhatsAppChatUrl } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -157,6 +159,7 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
             id: true,
             name: true,
             email: true,
+            whatsappNumber: true,
             role: true,
             createdAt: true,
             enrollments: {
@@ -247,6 +250,7 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                   select: {
                     name: true,
                     email: true,
+                    whatsappNumber: true,
                   },
                 },
               },
@@ -270,6 +274,7 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
       id: e.id,
       name: e.user?.name || "Student Learner",
       email: e.user?.email || "No email available",
+      whatsappNumber: e.user?.whatsappNumber ?? null,
       enrolledAt: (e.enrolledAt || e.createdAt).toISOString(),
       status: e.status || "ACTIVE",
       progressPercent: Math.round(e.progressPercent || 0),
@@ -677,18 +682,19 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#070e1b]/80 border-b border-slate-800 text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                <thead className="bg-[#070e1b]/80 border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                   <tr>
-                    <th scope="col" className="px-6 py-3.5">Student Email</th>
-                    <th scope="col" className="px-6 py-3.5">Joined Date</th>
-                    <th scope="col" className="px-6 py-3.5">Enrolled Courses</th>
-                    <th scope="col" className="px-6 py-3.5 text-right">Total Spent</th>
+                    <th scope="col" className="px-4 py-3">Student Email</th>
+                    <th scope="col" className="px-4 py-3">WhatsApp</th>
+                    <th scope="col" className="px-4 py-3">Joined Date</th>
+                    <th scope="col" className="px-4 py-3">Enrolled Courses</th>
+                    <th scope="col" className="px-4 py-3 text-right">Total Spent</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 font-normal">
                   {learnerUsers.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-6 py-12 text-center text-slate-500">
+                      <td colSpan={5} className="px-4 py-12 text-center text-slate-500">
                         No registered learners found on the platform.
                       </td>
                     </tr>
@@ -702,26 +708,59 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                       const enrollmentsSum =
                         learner.enrollments?.reduce((sum, e) => sum + (e.amountPaid || 0), 0) || 0;
                       const totalSpent = Math.max(paymentsSum, enrollmentsSum);
+                      const chatUrl = buildWhatsAppChatUrl(
+                        learner.whatsappNumber,
+                        `Hello ${learner.name || "there"}, reaching out from Subway Schools...`
+                      );
 
                       return (
                         <tr key={learner.id} className="hover:bg-slate-800/30 transition-colors">
                           {/* Student Email */}
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 font-semibold text-xs flex items-center justify-center uppercase">
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-8 h-8 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 font-semibold text-xs flex items-center justify-center uppercase shrink-0">
                                 {learner.email.charAt(0)}
                               </div>
-                              <div>
-                                <div className="font-medium text-white">{learner.email}</div>
+                              <div className="min-w-0 max-w-[200px]">
+                                <div className="font-medium text-white text-xs sm:text-sm truncate" title={learner.email}>
+                                  {learner.email}
+                                </div>
                                 {learner.name && (
-                                  <div className="text-xs text-slate-400">{learner.name}</div>
+                                  <div className="text-xs text-slate-400 truncate" title={learner.name}>
+                                    {learner.name}
+                                  </div>
                                 )}
                               </div>
                             </div>
                           </td>
 
+                          {/* WhatsApp */}
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            {learner.whatsappNumber && chatUrl ? (
+                              <div className="inline-flex items-center gap-2">
+                                <span className="font-mono text-xs text-slate-300">
+                                  {learner.whatsappNumber}
+                                </span>
+                                <a
+                                  href={chatUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-[11px] font-semibold transition-colors"
+                                  title={`Chat with ${learner.name || learner.email} on WhatsApp`}
+                                >
+                                  <MessageCircle className="w-3 h-3" />
+                                  <span>Chat</span>
+                                </a>
+                              </div>
+                            ) : (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-800/80 text-slate-500 border border-slate-700/80">
+                                Not provided
+                              </span>
+                            )}
+                          </td>
+
                           {/* Joined Date */}
-                          <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-400">
+                          <td className="px-4 py-3 whitespace-nowrap text-xs text-slate-400">
                             <div className="inline-flex items-center gap-1.5">
                               <Calendar className="w-3.5 h-3.5 text-slate-500" />
                               {new Date(learner.createdAt).toLocaleDateString("en-US", {
@@ -733,19 +772,19 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                           </td>
 
                           {/* Enrolled Courses */}
-                          <td className="px-6 py-4">
+                          <td className="px-4 py-3">
                             {enrolledCount > 0 ? (
-                              <div className="flex flex-wrap gap-1.5 max-w-md">
+                              <div className="flex flex-wrap gap-1.5 max-w-sm">
                                 {learner.enrollments.map((enr) => (
                                   <span
                                     key={enr.id}
-                                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-xs text-slate-200"
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-xs text-slate-200"
                                     title={enr.course.title}
                                   >
                                     <span className="font-mono text-amber-400 font-semibold">
                                       {enr.course.code}
                                     </span>
-                                    <span className="text-slate-400 truncate max-w-[140px]">
+                                    <span className="text-slate-400 truncate max-w-[130px]">
                                       {enr.course.title}
                                     </span>
                                   </span>
@@ -757,7 +796,7 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                           </td>
 
                           {/* Total Spent */}
-                          <td className="px-6 py-4 whitespace-nowrap text-right font-mono font-semibold text-emerald-400">
+                          <td className="px-4 py-3 whitespace-nowrap text-right font-mono font-semibold text-emerald-400">
                             ₦{totalSpent.toLocaleString()}
                           </td>
                         </tr>
