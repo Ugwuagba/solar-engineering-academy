@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { UserPlus, Mail, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { createStaffAccount } from "../actions/user-actions";
+import UnsavedChangesModal from "@/components/ui/UnsavedChangesModal";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 
 export default function ProvisionStaffForm() {
   const router = useRouter();
@@ -12,29 +14,54 @@ export default function ProvisionStaffForm() {
   const [role, setRole] = useState("PROGRAM_ADMIN");
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setFeedback(null);
+  const isDirty = Boolean(email.trim());
 
+  const submitStaffProvision = useCallback(async (): Promise<boolean> => {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setFeedback({ type: "error", text: "Please enter a valid staff email address." });
+      return false;
+    }
+
+    setFeedback(null);
     const formData = new FormData();
-    formData.set("email", email);
+    formData.set("email", trimmedEmail);
     formData.set("role", role);
 
-    startTransition(async () => {
-      const result = await createStaffAccount(formData);
-      if (result?.success) {
-        setFeedback({
-          type: "success",
-          text: result.message || "Staff account updated successfully.",
-        });
-        setEmail("");
-        router.refresh();
-      } else {
-        setFeedback({
-          type: "error",
-          text: result?.error || "Failed to provision staff account.",
-        });
-      }
+    const result = await createStaffAccount(formData);
+    if (result?.success) {
+      setFeedback({
+        type: "success",
+        text: result.message || "Staff account updated successfully.",
+      });
+      setEmail("");
+      router.refresh();
+      return true;
+    }
+
+    setFeedback({
+      type: "error",
+      text: result?.error || "Failed to provision staff account.",
+    });
+    return false;
+  }, [email, role, router]);
+
+  const {
+    isModalOpen: isUnsavedModalOpen,
+    isSaving: isSavingBeforeLeave,
+    saveError: unsavedSaveError,
+    handleSaveAndLeave,
+    handleDiscardAndLeave,
+    handleCancelModal,
+  } = useUnsavedChangesGuard({
+    isDirty,
+    onSave: submitStaffProvision,
+  });
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    startTransition(() => {
+      void submitStaffProvision();
     });
   };
 
@@ -118,11 +145,10 @@ export default function ProvisionStaffForm() {
 
       {feedback && (
         <div
-          className={`mt-4 px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center gap-2 ${
-            feedback.type === "success"
+          className={`mt-4 px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center gap-2 ${feedback.type === "success"
               ? "bg-emerald-50 border-emerald-200 text-emerald-700"
               : "bg-red-50 border-red-200 text-red-700"
-          }`}
+            }`}
         >
           {feedback.type === "success" ? (
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -132,6 +158,17 @@ export default function ProvisionStaffForm() {
           <span>{feedback.text}</span>
         </div>
       )}
+
+      <UnsavedChangesModal
+        isOpen={isUnsavedModalOpen}
+        isSaving={isSavingBeforeLeave}
+        saveError={unsavedSaveError || (feedback?.type === "error" ? feedback.text : null)}
+        canSave={Boolean(email.trim() && email.includes("@"))}
+        saveLabel="Provision & Leave"
+        onSaveAndLeave={handleSaveAndLeave}
+        onDiscardAndLeave={handleDiscardAndLeave}
+        onCancel={handleCancelModal}
+      />
     </div>
   );
 }

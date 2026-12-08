@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2, AlertTriangle, Loader2, X, Lock } from "lucide-react";
+import { Trash2, Lock } from "lucide-react";
 import { deleteInstructorCourse } from "./actions/course-actions";
+import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
 
 interface DeleteCourseButtonProps {
   courseId: string;
@@ -72,84 +73,26 @@ export default function DeleteCourseButton({
         <span>Delete</span>
       </button>
 
-      {/* Confirmation Modal */}
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-150">
-          <div
-            className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 shadow-2xl relative text-left"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={() => {
-                if (!isDeleting) setIsOpen(false);
-              }}
-              disabled={isDeleting}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition disabled:opacity-50"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            {/* Icon & Title */}
-            <div className="flex items-start gap-3.5 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-              <div className="space-y-1 pr-6">
-                <h3 className="text-base font-bold text-slate-900">Delete Course Curriculum?</h3>
-                <p className="text-xs text-slate-600">
-                  This will permanently remove the course syllabus, all lessons, video streams, and quiz assessments.
-                </p>
-              </div>
-            </div>
-
-            {/* Target Course Info Box */}
-            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 mb-4">
-              <span className="text-[11px] font-mono uppercase text-slate-500 block">Target Course</span>
-              <span className="text-sm font-semibold text-slate-900 truncate block">{courseTitle}</span>
-            </div>
-
-            {/* Error Feedback Banner */}
-            {errorMessage && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs mb-4 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                <p className="leading-relaxed">{errorMessage}</p>
-              </div>
-            )}
-
-            {/* Action Buttons */}
-            <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                disabled={isDeleting}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-300 transition disabled:opacity-50 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={isDeleting}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-sm active:scale-95 transition flex items-center gap-2 disabled:opacity-50 cursor-pointer"
-              >
-                {isDeleting ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Deleting...</span>
-                  </>
-                ) : (
-                  <>
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Yes, Delete Course</span>
-                  </>
-                )}
-              </button>
-            </div>
+      <ConfirmDeleteModal
+        isOpen={isOpen}
+        itemName={courseTitle}
+        extraContext={
+          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span className="text-[11px] font-mono uppercase text-slate-500 block">
+              Target Course
+            </span>
+            <span className="text-sm font-semibold text-slate-900 truncate block">
+              {courseTitle}
+            </span>
           </div>
-        </div>
-      )}
+        }
+        errorMessage={errorMessage}
+        isDeleting={isDeleting}
+        onConfirm={handleDelete}
+        onCancel={() => {
+          if (!isDeleting) setIsOpen(false);
+        }}
+      />
     </>
   );
 }

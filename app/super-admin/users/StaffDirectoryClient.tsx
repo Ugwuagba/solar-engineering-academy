@@ -11,7 +11,6 @@ import {
   Ban,
   CheckCircle2,
   Trash2,
-  AlertTriangle,
   Loader2,
   X,
   AlertCircle,
@@ -21,6 +20,7 @@ import {
   toggleUserSuspension,
   deleteStaffAccount,
 } from "../actions/user-actions";
+import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
 
 export interface StaffDirectoryUser {
   id: string;
@@ -204,11 +204,10 @@ export default function StaffDirectoryClient({
 
       {feedback && (
         <div
-          className={`mx-6 mt-4 px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-2 ${
-            feedback.type === "success"
+          className={`mx-6 mt-4 px-4 py-2.5 rounded-xl border text-xs font-medium flex items-center justify-between gap-2 ${feedback.type === "success"
               ? "bg-emerald-50 border-emerald-200 text-emerald-700"
               : "bg-red-50 border-red-200 text-red-700"
-          }`}
+            }`}
         >
           <div className="flex items-center gap-2">
             {feedback.type === "success" ? (
@@ -379,11 +378,10 @@ export default function StaffDirectoryClient({
                                 targetSuspend: !u.isSuspended,
                               });
                             }}
-                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer whitespace-nowrap disabled:opacity-50 ${
-                              u.isSuspended
+                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer whitespace-nowrap disabled:opacity-50 ${u.isSuspended
                                 ? "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200"
                                 : "bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200"
-                            }`}
+                              }`}
                           >
                             {isRowBusy ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -426,11 +424,10 @@ export default function StaffDirectoryClient({
           >
             <div className="flex items-start gap-3">
               <div
-                className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
-                  suspendModal.targetSuspend
+                className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${suspendModal.targetSuspend
                     ? "bg-amber-50 border-amber-200 text-amber-700"
                     : "bg-emerald-50 border-emerald-200 text-emerald-700"
-                }`}
+                  }`}
               >
                 {suspendModal.targetSuspend ? (
                   <Ban className="w-5 h-5" />
@@ -490,11 +487,10 @@ export default function StaffDirectoryClient({
                 type="button"
                 disabled={isPending}
                 onClick={handleConfirmSuspension}
-                className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer disabled:opacity-60 ${
-                  suspendModal.targetSuspend
+                className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition cursor-pointer disabled:opacity-60 ${suspendModal.targetSuspend
                     ? "bg-amber-500 hover:bg-amber-600 text-white"
                     : "bg-emerald-600 hover:bg-emerald-700 text-white"
-                }`}
+                  }`}
               >
                 {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>
@@ -508,63 +504,28 @@ export default function StaffDirectoryClient({
         </div>
       )}
 
-      {/* Permanent Delete Confirmation Modal */}
-      {deleteModalUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 shadow-xl text-slate-900 space-y-5"
-          >
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
-                <AlertTriangle className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  Permanently Delete Staff Account
-                </h3>
-                <p className="text-xs text-red-700 mt-0.5">
-                  {deleteModalUser.email} ({deleteModalUser.role})
-                </p>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-slate-700 leading-relaxed">
-              This permanently deletes the account. Any courses owned by this user (
+      <ConfirmDeleteModal
+        isOpen={Boolean(deleteModalUser)}
+        itemName={deleteModalUser ? `${deleteModalUser.email} (${deleteModalUser.role})` : "staff account"}
+        title={deleteModalUser ? `Delete "${deleteModalUser.email}"?` : undefined}
+        extraContext={
+          deleteModalUser ? (
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-slate-700 leading-relaxed">
+              Any courses owned by this user (
               <strong className="text-slate-900">
                 {deleteModalUser.courseCount}{" "}
                 {deleteModalUser.courseCount === 1 ? "course" : "courses"}
               </strong>
               ) will be automatically reassigned to your Super Admin account.
             </div>
-
-            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
-              <button
-                type="button"
-                disabled={isPending}
-                onClick={() => setDeleteModalUser(null)}
-                className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={isPending}
-                onClick={handleConfirmDelete}
-                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-2 transition cursor-pointer disabled:opacity-60"
-              >
-                {isPending ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Trash2 className="w-3.5 h-3.5" />
-                )}
-                <span>Permanently Delete</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          ) : undefined
+        }
+        isDeleting={isPending && busyUserId === deleteModalUser?.id}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => {
+          if (!isPending) setDeleteModalUser(null);
+        }}
+      />
     </div>
   );
 }

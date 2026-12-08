@@ -16,6 +16,7 @@ import {
   GripVertical,
   CheckCircle2
 } from "lucide-react";
+import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
 
 interface AdminStudioClientProps {
   initialCourses: any[];
@@ -32,6 +33,7 @@ export default function AdminStudioClient({ initialCourses, basePath = "/admin" 
     isOpen: false,
     course: null,
   });
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [toast, setToast] = useState<{ show: boolean; message: string; type: "success" | "error" } | null>(null);
 
@@ -110,11 +112,13 @@ export default function AdminStudioClient({ initialCourses, basePath = "/admin" 
   };
 
   const openDeleteModal = (course: any) => {
+    setDeleteError(null);
     setDeleteModal({ isOpen: true, course });
   };
 
   const closeDeleteModal = () => {
     if (isDeleting) return;
+    setDeleteError(null);
     setDeleteModal({ isOpen: false, course: null });
   };
 
@@ -123,23 +127,9 @@ export default function AdminStudioClient({ initialCourses, basePath = "/admin" 
     const target = deleteModal.course;
     const targetId = target.id || target.slug;
 
-    // Optimistically remove course from local UI state immediately
-    setCourses((prev) =>
-      prev.filter((c) => {
-        if (targetId && (c.id === targetId || c.slug === targetId)) return false;
-        if (target.id && c.id === target.id) return false;
-        if (target.slug && c.slug === target.slug) return false;
-        if (target.code && c.code === target.code) return false;
-        return true;
-      })
-    );
-
-    // Close the delete dialog and show success toast immediately
-    closeDeleteModal();
-    showToast("Program removed successfully", "success");
-
     try {
       setIsDeleting(true);
+      setDeleteError(null);
       const res = await fetch(`/api/courses/${targetId}`, {
         method: "DELETE",
       });
@@ -149,10 +139,24 @@ export default function AdminStudioClient({ initialCourses, basePath = "/admin" 
         throw new Error(errData.error || "Failed to delete course");
       }
 
+      setCourses((prev) =>
+        prev.filter((c) => {
+          if (targetId && (c.id === targetId || c.slug === targetId)) return false;
+          if (target.id && c.id === target.id) return false;
+          if (target.slug && c.slug === target.slug) return false;
+          if (target.code && c.code === target.code) return false;
+          return true;
+        })
+      );
+
+      setDeleteModal({ isOpen: false, course: null });
+      showToast("Program removed successfully", "success");
       router.refresh();
     } catch (err: any) {
       console.error("Failed to delete course:", err);
-      showToast(err.message || "Failed to delete course", "error");
+      const msg = err.message || "Failed to delete course";
+      setDeleteError(msg);
+      showToast(msg, "error");
     } finally {
       setIsDeleting(false);
     }
@@ -379,63 +383,26 @@ export default function AdminStudioClient({ initialCourses, basePath = "/admin" 
         </div>
       </div>
 
-      {/* Confirmation Modal */}
-      {deleteModal.isOpen && deleteModal.course && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200">
-          <div 
-            className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5 animate-in zoom-in-95 duration-150"
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
-                <Trash2 className="w-6 h-6" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-lg font-bold text-slate-900">
-                  Delete Program
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Irreversible Administrative Action
-                </p>
-              </div>
+      <ConfirmDeleteModal
+        isOpen={deleteModal.isOpen && Boolean(deleteModal.course)}
+        itemName={deleteModal.course?.title || "this program"}
+        extraContext={
+          deleteModal.course?.code ? (
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span className="text-[11px] font-mono uppercase text-slate-500 block">
+                Course Code
+              </span>
+              <span className="text-xs font-mono font-semibold text-slate-900">
+                {deleteModal.course.code}
+              </span>
             </div>
-
-            <div className="p-4 rounded-xl bg-rose-50/60 border border-rose-100 text-xs sm:text-sm text-slate-700 leading-relaxed">
-              Are you sure you want to delete <strong className="text-slate-900 font-bold">{deleteModal.course.title}</strong>? This action cannot be undone.
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={closeDeleteModal}
-                disabled={isDeleting}
-                className="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm transition cursor-pointer disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDelete}
-                disabled={isDeleting}
-                className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-rose-600/20 transition flex items-center gap-2 cursor-pointer disabled:opacity-60"
-              >
-                {isDeleting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Deleting...</span>
-                  </>
-                ) : (
-                  <>
-                    <Trash2 className="w-4 h-4" />
-                    <span>Confirm Delete</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          ) : undefined
+        }
+        errorMessage={deleteError}
+        isDeleting={isDeleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={closeDeleteModal}
+      />
 
       {/* Toast Notification */}
       {toast && (

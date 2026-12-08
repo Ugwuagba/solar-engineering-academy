@@ -1,33 +1,36 @@
 "use client";
 
-import { useState, useId, useRef, useEffect, useCallback } from "react";
+import { useState, useId, useRef, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { compressImageToDataUrl } from "@/lib/image-compression";
-import { 
-  ArrowLeft, 
-  Plus, 
-  Trash2, 
-  Save, 
-  Globe, 
-  Eye, 
-  BookOpen, 
-  Video, 
-  FileText, 
-  HelpCircle, 
-  Award, 
-  Clock, 
-  Layers, 
-  CheckCircle2, 
-  AlertCircle, 
-  ExternalLink, 
-  ChevronDown, 
-  ChevronUp, 
-  Image as ImageIcon, 
-  Sparkles, 
-  ShieldCheck, 
-  Check, 
-  Upload, 
+import UnsavedChangesModal from "@/components/ui/UnsavedChangesModal";
+import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
+import {
+  ArrowLeft,
+  Plus,
+  Trash2,
+  Save,
+  Globe,
+  Eye,
+  BookOpen,
+  Video,
+  FileText,
+  HelpCircle,
+  Award,
+  Clock,
+  Layers,
+  CheckCircle2,
+  AlertCircle,
+  ExternalLink,
+  ChevronDown,
+  ChevronUp,
+  Image as ImageIcon,
+  Sparkles,
+  ShieldCheck,
+  Check,
+  Upload,
   RefreshCw,
   Loader2,
   GripVertical,
@@ -122,7 +125,7 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
       try {
         const parsed = JSON.parse(val);
         if (Array.isArray(parsed)) return parsed;
-      } catch {}
+      } catch { }
     }
     return [];
   };
@@ -186,13 +189,13 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
         description: m.description || "",
         lessons: Array.isArray(m.lessons)
           ? m.lessons.map((l: any, lIdx: number) => ({
-              id: l.id || `les-${mIdx + 1}-${lIdx + 1}`,
-              title: l.title || `Lesson ${lIdx + 1}`,
-              durationText: l.durationText || "30m",
-              videoUrl: l.videoUrl || "",
-              isPreview: Boolean(l.isFreePreview ?? l.isPreview),
-              technicalSheetUrl: l.technicalSheetUrl || "",
-            }))
+            id: l.id || `les-${mIdx + 1}-${lIdx + 1}`,
+            title: l.title || `Lesson ${lIdx + 1}`,
+            durationText: l.durationText || "30m",
+            videoUrl: l.videoUrl || "",
+            isPreview: Boolean(l.isFreePreview ?? l.isPreview),
+            technicalSheetUrl: l.technicalSheetUrl || "",
+          }))
           : [],
         hasQuiz: Boolean(m.quiz),
         quiz: {
@@ -200,14 +203,14 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
           passingScore: m.quiz?.passingScore || 70,
           questions: Array.isArray(m.quiz?.questions)
             ? m.quiz.questions.map((q: any, qIdx: number) => ({
-                id: q.id || `q-${mIdx + 1}-${qIdx + 1}`,
-                question: q.text || q.question || "",
-                options: Array.isArray(q.options)
-                  ? q.options
-                  : (typeof q.optionsJson === "string" ? JSON.parse(q.optionsJson) : ["Option A", "Option B", "Option C", "Option D"]),
-                correctOptionIndex: q.correctOptionIndex ?? 0,
-                explanation: q.explanation || "",
-              }))
+              id: q.id || `q-${mIdx + 1}-${qIdx + 1}`,
+              question: q.text || q.question || "",
+              options: Array.isArray(q.options)
+                ? q.options
+                : (typeof q.optionsJson === "string" ? JSON.parse(q.optionsJson) : ["Option A", "Option B", "Option C", "Option D"]),
+              correctOptionIndex: q.correctOptionIndex ?? 0,
+              explanation: q.explanation || "",
+            }))
             : [],
         },
       }));
@@ -271,8 +274,77 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
   const [isPublishing, setIsPublishing] = useState(false);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [lastSaved, setLastSaved] = useState<string | null>(null);
-  const [isDirty, setIsDirty] = useState(false);
   const [toast, setToast] = useState<{ show: boolean; message: string; type: "success" | "error" } | null>(null);
+
+  type PendingItemDelete =
+    | { kind: "module"; mIdx: number; label: string }
+    | { kind: "lesson"; mIdx: number; lIdx: number; label: string }
+    | { kind: "question"; mIdx: number; qIdx: number; label: string }
+    | { kind: "outcome"; idx: number; label: string }
+    | { kind: "inclusion"; idx: number; label: string }
+    | { kind: "audience"; idx: number; label: string }
+    | { kind: "requirement"; idx: number; label: string }
+    | null;
+  const [deleteTarget, setDeleteTarget] = useState<PendingItemDelete>(null);
+
+  // Accurate snapshot-based dirty state
+  const currentSnapshot = useMemo(
+    () =>
+      JSON.stringify({
+        title,
+        slug,
+        code,
+        subtitle,
+        description,
+        level,
+        deliveryType,
+        contactHours,
+        price,
+        originalPrice,
+        thumbnailUrl,
+        promoVideoUrl,
+        badge,
+        instructorName,
+        whatYoullLearn,
+        includesList,
+        targetAudience,
+        requirements,
+        modules,
+      }),
+    [
+      title,
+      slug,
+      code,
+      subtitle,
+      description,
+      level,
+      deliveryType,
+      contactHours,
+      price,
+      originalPrice,
+      thumbnailUrl,
+      promoVideoUrl,
+      badge,
+      instructorName,
+      whatYoullLearn,
+      includesList,
+      targetAudience,
+      requirements,
+      modules,
+    ]
+  );
+
+  const currentSnapshotRef = useRef(currentSnapshot);
+  useEffect(() => {
+    currentSnapshotRef.current = currentSnapshot;
+  }, [currentSnapshot]);
+  const [savedSnapshot, setSavedSnapshot] = useState<string>(() => currentSnapshot);
+  const isDirty = currentSnapshot !== savedSnapshot;
+  const setIsDirty = useCallback((dirty: boolean) => {
+    if (!dirty) {
+      setSavedSnapshot(currentSnapshotRef.current);
+    }
+  }, []);
 
   const showToast = (message: string, type: "success" | "error" = "success") => {
     setToast({ show: true, message, type });
@@ -334,8 +406,11 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
   };
 
   const removeOutcome = (index: number) => {
-    setWhatYoullLearn(whatYoullLearn.filter((_, i) => i !== index));
-    setIsDirty(true);
+    setDeleteTarget({
+      kind: "outcome",
+      idx: index,
+      label: whatYoullLearn[index] || `Learning Outcome #${index + 1}`,
+    });
   };
 
   // Inclusions Handlers
@@ -348,8 +423,11 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
   };
 
   const removeInclusion = (index: number) => {
-    setIncludesList(includesList.filter((_, i) => i !== index));
-    setIsDirty(true);
+    setDeleteTarget({
+      kind: "inclusion",
+      idx: index,
+      label: includesList[index] || `Course Inclusion #${index + 1}`,
+    });
   };
 
   // Target Audience Handlers
@@ -362,8 +440,11 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
   };
 
   const removeAudience = (index: number) => {
-    setTargetAudience(targetAudience.filter((_, i) => i !== index));
-    setIsDirty(true);
+    setDeleteTarget({
+      kind: "audience",
+      idx: index,
+      label: targetAudience[index] || `Target Audience #${index + 1}`,
+    });
   };
 
   // Requirements Handlers
@@ -376,8 +457,11 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
   };
 
   const removeRequirement = (index: number) => {
-    setRequirements(requirements.filter((_, i) => i !== index));
-    setIsDirty(true);
+    setDeleteTarget({
+      kind: "requirement",
+      idx: index,
+      label: requirements[index] || `Requirement #${index + 1}`,
+    });
   };
 
   // Drag-and-Drop & Reordering State and Handlers
@@ -478,8 +562,11 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
       alert("A course must have at least 1 module.");
       return;
     }
-    setModules(modules.filter((_, i) => i !== mIdx));
-    setIsDirty(true);
+    setDeleteTarget({
+      kind: "module",
+      mIdx,
+      label: modules[mIdx]?.title || `Module ${mIdx + 1}`,
+    });
   };
 
   const updateModuleTitle = (mIdx: number, val: string) => {
@@ -513,14 +600,16 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
   };
 
   const removeLesson = (mIdx: number, lIdx: number) => {
-    const copy = [...modules];
-    if (copy[mIdx].lessons.length === 1) {
+    if (modules[mIdx].lessons.length === 1) {
       alert("A module must contain at least 1 lesson.");
       return;
     }
-    copy[mIdx].lessons = copy[mIdx].lessons.filter((_, i) => i !== lIdx);
-    setModules(copy);
-    setIsDirty(true);
+    setDeleteTarget({
+      kind: "lesson",
+      mIdx,
+      lIdx,
+      label: modules[mIdx]?.lessons[lIdx]?.title || `Lesson ${lIdx + 1}`,
+    });
   };
 
   const updateLesson = (mIdx: number, lIdx: number, field: keyof LessonForm, val: any) => {
@@ -582,15 +671,56 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
   };
 
   const removeQuestion = (mIdx: number, qIdx: number) => {
-    const copy = [...modules];
-    copy[mIdx].quiz.questions = copy[mIdx].quiz.questions.filter((_, i) => i !== qIdx);
-    setModules(copy);
-    setIsDirty(true);
+    setDeleteTarget({
+      kind: "question",
+      mIdx,
+      qIdx,
+      label: modules[mIdx]?.quiz.questions[qIdx]?.question || `Question ${qIdx + 1}`,
+    });
+  };
+
+  const confirmItemDeletion = () => {
+    if (!deleteTarget) return;
+    if (deleteTarget.kind === "module") {
+      setModules((prev) => prev.filter((_, i) => i !== deleteTarget.mIdx));
+    } else if (deleteTarget.kind === "lesson") {
+      setModules((prev) =>
+        prev.map((m, mIdx) =>
+          mIdx === deleteTarget.mIdx
+            ? { ...m, lessons: m.lessons.filter((_, i) => i !== deleteTarget.lIdx) }
+            : m
+        )
+      );
+    } else if (deleteTarget.kind === "question") {
+      setModules((prev) =>
+        prev.map((m, mIdx) =>
+          mIdx === deleteTarget.mIdx
+            ? {
+                ...m,
+                quiz: {
+                  ...m.quiz,
+                  questions: m.quiz.questions.filter((_, i) => i !== deleteTarget.qIdx),
+                },
+              }
+            : m
+        )
+      );
+    } else if (deleteTarget.kind === "outcome") {
+      setWhatYoullLearn((prev) => prev.filter((_, i) => i !== deleteTarget.idx));
+    } else if (deleteTarget.kind === "inclusion") {
+      setIncludesList((prev) => prev.filter((_, i) => i !== deleteTarget.idx));
+    } else if (deleteTarget.kind === "audience") {
+      setTargetAudience((prev) => prev.filter((_, i) => i !== deleteTarget.idx));
+    } else if (deleteTarget.kind === "requirement") {
+      setRequirements((prev) => prev.filter((_, i) => i !== deleteTarget.idx));
+    }
+    setDeleteTarget(null);
   };
 
   // Draft Save Handler
-  const handleSaveDraft = useCallback(async (isAutoSave = false) => {
-    if (isSavingDraft || isPublishing) return;
+  const handleSaveDraft = useCallback(async (isAutoSave = false): Promise<boolean> => {
+    if (isSavingDraft || isPublishing) return false;
+    const snapshotAtSave = currentSnapshotRef.current;
     setIsSavingDraft(true);
     setSubmissionError(null);
 
@@ -632,17 +762,17 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
           hasQuiz: m.hasQuiz,
           quiz: m.hasQuiz && m.quiz.title.trim()
             ? {
-                title: m.quiz.title.trim(),
-                passingScore: m.quiz.passingScore || 70,
-                questions: m.quiz.questions
-                  .filter((q) => q.question.trim().length > 0)
-                  .map((q) => ({
-                    question: q.question.trim(),
-                    options: q.options.map((opt) => opt.trim()).filter(Boolean),
-                    correctOptionIndex: q.correctOptionIndex,
-                    explanation: q.explanation.trim() || "Assessment note.",
-                  })),
-              }
+              title: m.quiz.title.trim(),
+              passingScore: m.quiz.passingScore || 70,
+              questions: m.quiz.questions
+                .filter((q) => q.question.trim().length > 0)
+                .map((q) => ({
+                  question: q.question.trim(),
+                  options: q.options.map((opt) => opt.trim()).filter(Boolean),
+                  correctOptionIndex: q.correctOptionIndex,
+                  explanation: q.explanation.trim() || "Assessment note.",
+                })),
+            }
             : null,
         })),
       };
@@ -670,17 +800,22 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
 
       const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       setLastSaved(`Draft saved at ${nowStr}`);
-      setIsDirty(false);
+      setSavedSnapshot(snapshotAtSave);
       showToast(isAutoSave ? `Draft auto-saved (${nowStr})` : "Draft saved successfully", "success");
+      return true;
     } catch (err: any) {
       console.error("Save draft error:", err);
+      const errMsg = err.message || "Failed to save draft";
       if (!isAutoSave) {
-        showToast(err.message || "Failed to save draft", "error");
+        setSubmissionError(errMsg);
+        showToast(errMsg, "error");
       }
+      return false;
     } finally {
       setIsSavingDraft(false);
     }
   }, [
+    basePath,
     currentCourseId,
     title,
     slug,
@@ -704,6 +839,19 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
     isSavingDraft,
     isPublishing
   ]);
+
+  const {
+    isModalOpen: isUnsavedModalOpen,
+    isSaving: isSavingBeforeLeave,
+    saveError: unsavedSaveError,
+    allowNextNavigation,
+    handleSaveAndLeave,
+    handleDiscardAndLeave,
+    handleCancelModal,
+  } = useUnsavedChangesGuard({
+    isDirty,
+    onSave: () => handleSaveDraft(false),
+  });
 
   // Auto-Save 30-second interval
   useEffect(() => {
@@ -782,17 +930,17 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
           hasQuiz: m.hasQuiz,
           quiz: m.hasQuiz && m.quiz.title.trim()
             ? {
-                title: m.quiz.title.trim(),
-                passingScore: m.quiz.passingScore || 70,
-                questions: m.quiz.questions
-                  .filter((q) => q.question.trim().length > 0)
-                  .map((q) => ({
-                    question: q.question.trim(),
-                    options: q.options.map((opt) => opt.trim()).filter(Boolean),
-                    correctOptionIndex: q.correctOptionIndex,
-                    explanation: q.explanation.trim() || "Verified by Subway Schools curriculum board.",
-                  })),
-              }
+              title: m.quiz.title.trim(),
+              passingScore: m.quiz.passingScore || 70,
+              questions: m.quiz.questions
+                .filter((q) => q.question.trim().length > 0)
+                .map((q) => ({
+                  question: q.question.trim(),
+                  options: q.options.map((opt) => opt.trim()).filter(Boolean),
+                  correctOptionIndex: q.correctOptionIndex,
+                  explanation: q.explanation.trim() || "Verified by Subway Schools curriculum board.",
+                })),
+            }
             : null,
         })),
       };
@@ -808,6 +956,8 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
         throw new Error(data.error || "Failed to publish course");
       }
 
+      setSavedSnapshot(currentSnapshotRef.current);
+      allowNextNavigation();
       showToast("Course published successfully to the live catalog!", "success");
       router.push(basePath);
     } catch (err: any) {
@@ -911,11 +1061,10 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
           <div className="flex items-center gap-2 sm:gap-3 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
             <button
               onClick={() => setActiveTab("metadata")}
-              className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-                activeTab === "metadata"
+              className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${activeTab === "metadata"
                   ? "bg-[#2B82C9] text-white shadow-sm"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              }`}
+                }`}
             >
               <BookOpen className="w-4 h-4" />
               <span>1. Core Course Metadata</span>
@@ -923,11 +1072,10 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
 
             <button
               onClick={() => setActiveTab("curriculum")}
-              className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-                activeTab === "curriculum"
+              className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${activeTab === "curriculum"
                   ? "bg-[#2B82C9] text-white shadow-sm"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              }`}
+                }`}
             >
               <Layers className="w-4 h-4" />
               <span>2. Modular Curriculum &amp; Videos ({modules.length})</span>
@@ -935,11 +1083,10 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
 
             <button
               onClick={() => setActiveTab("review")}
-              className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-                activeTab === "review"
+              className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${activeTab === "review"
                   ? "bg-[#2B82C9] text-white shadow-sm"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              }`}
+                }`}
             >
               <Eye className="w-4 h-4" />
               <span>3. Live Preview &amp; Publish</span>
@@ -1216,11 +1363,10 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
                   <button
                     type="button"
                     onClick={() => setThumbnailSourceTab("upload")}
-                    className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                      thumbnailSourceTab === "upload"
+                    className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${thumbnailSourceTab === "upload"
                         ? "bg-[#2B82C9] text-white shadow-xs"
                         : "text-slate-600 hover:text-slate-900"
-                    }`}
+                      }`}
                   >
                     <Upload className="w-3.5 h-3.5" />
                     <span>Upload Image</span>
@@ -1228,11 +1374,10 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
                   <button
                     type="button"
                     onClick={() => setThumbnailSourceTab("presets")}
-                    className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                      thumbnailSourceTab === "presets"
+                    className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${thumbnailSourceTab === "presets"
                         ? "bg-[#2B82C9] text-white shadow-xs"
                         : "text-slate-600 hover:text-slate-900"
-                    }`}
+                      }`}
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>Stock Presets</span>
@@ -1256,11 +1401,10 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
                       }
                     }}
                     onClick={() => fileInputRef.current?.click()}
-                    className={`md:col-span-2 border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
-                      dragOver
+                    className={`md:col-span-2 border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center text-center transition-all cursor-pointer ${dragOver
                         ? "border-[#2B82C9] bg-sky-50"
                         : "border-slate-300 bg-slate-50 hover:border-slate-400 hover:bg-slate-100/70"
-                    }`}
+                      }`}
                   >
                     <input
                       ref={fileInputRef}
@@ -1323,11 +1467,10 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
                         setLocalPreview(null);
                         setIsDirty(true);
                       }}
-                      className={`relative aspect-video rounded-xl overflow-hidden border-2 text-left group transition-all cursor-pointer ${
-                        thumbnailUrl === preset.url
+                      className={`relative aspect-video rounded-xl overflow-hidden border-2 text-left group transition-all cursor-pointer ${thumbnailUrl === preset.url
                           ? "border-[#2B82C9] ring-2 ring-sky-200"
                           : "border-slate-200 hover:border-slate-300"
-                      }`}
+                        }`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -1397,13 +1540,12 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
                           }
                         }
                       }}
-                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-800 transition-all group select-none ${
-                        isDragging
+                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-800 transition-all group select-none ${isDragging
                           ? "opacity-50 scale-[0.99] border-[#2B82C9] bg-sky-50"
                           : isDragOver
-                          ? "border-[#2B82C9] bg-sky-50 shadow-sm ring-1 ring-sky-200"
-                          : "bg-slate-50 border-slate-200 hover:border-slate-300"
-                      }`}
+                            ? "border-[#2B82C9] bg-sky-50 shadow-sm ring-1 ring-sky-200"
+                            : "bg-slate-50 border-slate-200 hover:border-slate-300"
+                        }`}
                     >
                       <GripVertical className="w-4 h-4 cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 mr-1 shrink-0 transition-colors" />
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -1512,13 +1654,12 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
                           }
                         }
                       }}
-                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-800 transition-all group select-none ${
-                        isDragging
+                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-800 transition-all group select-none ${isDragging
                           ? "opacity-50 scale-[0.99] border-[#2B82C9] bg-sky-50"
                           : isDragOver
-                          ? "border-[#2B82C9] bg-sky-50 shadow-sm ring-1 ring-sky-200"
-                          : "bg-slate-50 border-slate-200 hover:border-slate-300"
-                      }`}
+                            ? "border-[#2B82C9] bg-sky-50 shadow-sm ring-1 ring-sky-200"
+                            : "bg-slate-50 border-slate-200 hover:border-slate-300"
+                        }`}
                     >
                       <GripVertical className="w-4 h-4 cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 mr-1 shrink-0 transition-colors" />
                       <Award className="w-4 h-4 text-[#2B82C9] shrink-0" />
@@ -1627,13 +1768,12 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
                           }
                         }
                       }}
-                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-800 transition-all group select-none ${
-                        isDragging
+                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-800 transition-all group select-none ${isDragging
                           ? "opacity-50 scale-[0.99] border-[#2B82C9] bg-sky-50"
                           : isDragOver
-                          ? "border-[#2B82C9] bg-sky-50 shadow-sm ring-1 ring-sky-200"
-                          : "bg-slate-50 border-slate-200 hover:border-slate-300"
-                      }`}
+                            ? "border-[#2B82C9] bg-sky-50 shadow-sm ring-1 ring-sky-200"
+                            : "bg-slate-50 border-slate-200 hover:border-slate-300"
+                        }`}
                     >
                       <GripVertical className="w-4 h-4 cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 mr-1 shrink-0 transition-colors" />
                       <Users className="w-4 h-4 text-purple-600 shrink-0" />
@@ -1742,13 +1882,12 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
                           }
                         }
                       }}
-                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-800 transition-all group select-none ${
-                        isDragging
+                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-800 transition-all group select-none ${isDragging
                           ? "opacity-50 scale-[0.99] border-[#2B82C9] bg-sky-50"
                           : isDragOver
-                          ? "border-[#2B82C9] bg-sky-50 shadow-sm ring-1 ring-sky-200"
-                          : "bg-slate-50 border-slate-200 hover:border-slate-300"
-                      }`}
+                            ? "border-[#2B82C9] bg-sky-50 shadow-sm ring-1 ring-sky-200"
+                            : "bg-slate-50 border-slate-200 hover:border-slate-300"
+                        }`}
                     >
                       <GripVertical className="w-4 h-4 cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 mr-1 shrink-0 transition-colors" />
                       <CheckSquare className="w-4 h-4 text-amber-600 shrink-0" />
@@ -2022,11 +2161,10 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
                             <button
                               type="button"
                               onClick={() => toggleQuiz(mIdx)}
-                              className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
-                                mod.hasQuiz
+                              className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer ${mod.hasQuiz
                                   ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                   : "bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200"
-                              }`}
+                                }`}
                             >
                               {mod.hasQuiz ? "Quiz Enabled" : "+ Enable Assessment"}
                             </button>
@@ -2113,11 +2251,10 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
                                       {q.options.map((opt, optIdx) => (
                                         <div
                                           key={optIdx}
-                                          className={`flex items-center gap-2 p-2 rounded-lg border text-xs ${
-                                            q.correctOptionIndex === optIdx
+                                          className={`flex items-center gap-2 p-2 rounded-lg border text-xs ${q.correctOptionIndex === optIdx
                                               ? "border-emerald-300 bg-emerald-50"
                                               : "border-slate-200 bg-slate-50"
-                                          }`}
+                                            }`}
                                         >
                                           <input
                                             type="radio"
@@ -2351,11 +2488,10 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
       {/* Floating Alert Toast */}
       {toast?.show && (
         <div
-          className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl shadow-lg border flex items-center gap-3 text-xs font-semibold animate-in slide-in-from-bottom-5 duration-200 ${
-            toast.type === "success"
+          className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl shadow-lg border flex items-center gap-3 text-xs font-semibold animate-in slide-in-from-bottom-5 duration-200 ${toast.type === "success"
               ? "bg-white text-emerald-700 border-emerald-200"
               : "bg-white text-rose-700 border-rose-200"
-          }`}
+            }`}
         >
           {toast.type === "success" ? (
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -2365,6 +2501,22 @@ export default function CourseStudioForm({ initialCourse, mode = "create", baseP
           <span>{toast.message}</span>
         </div>
       )}
+
+      <UnsavedChangesModal
+        isOpen={isUnsavedModalOpen}
+        isSaving={isSavingBeforeLeave}
+        saveError={unsavedSaveError || submissionError}
+        onSaveAndLeave={handleSaveAndLeave}
+        onDiscardAndLeave={handleDiscardAndLeave}
+        onCancel={handleCancelModal}
+      />
+
+      <ConfirmDeleteModal
+        isOpen={Boolean(deleteTarget)}
+        itemName={deleteTarget?.label || "item"}
+        onConfirm={confirmItemDeletion}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

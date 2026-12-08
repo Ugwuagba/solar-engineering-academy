@@ -1,8 +1,11 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useMemo, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import UnsavedChangesModal from "@/components/ui/UnsavedChangesModal";
+import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
+import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import {
   ArrowLeft,
   ExternalLink,
@@ -256,6 +259,36 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
   } | null>(null);
   const [uploadingSlot, setUploadingSlot] = useState<string | null>(null);
 
+  type LPItemDelete =
+    | { kind: "video"; label: string }
+    | { kind: "image"; slot: "hero" | "sec2_1" | "sec2_2" | "about"; label: string }
+    | { kind: "bullet"; idx: number; label: string }
+    | { kind: "question"; idx: number; label: string }
+    | { kind: "paragraph"; idx: number; label: string }
+    | null;
+  const [itemToDelete, setItemToDelete] = useState<LPItemDelete>(null);
+
+  const currentSnapshot = useMemo(
+    () =>
+      JSON.stringify({
+        title,
+        slug,
+        whatsappUrl,
+        metaPixelId,
+        isPublished,
+        showPlaceholders,
+        media,
+        content,
+      }),
+    [title, slug, whatsappUrl, metaPixelId, isPublished, showPlaceholders, media, content]
+  );
+  const currentSnapshotRef = useRef(currentSnapshot);
+  useEffect(() => {
+    currentSnapshotRef.current = currentSnapshot;
+  }, [currentSnapshot]);
+  const [savedSnapshot, setSavedSnapshot] = useState<string>(() => currentSnapshot);
+  const isDirty = currentSnapshot !== savedSnapshot;
+
   // File input refs
   const heroFileRef = useRef<HTMLInputElement>(null);
   const sec2Img1FileRef = useRef<HTMLInputElement>(null);
@@ -316,10 +349,10 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
           slotKey === "heroImageUrl"
             ? "showHeroImage"
             : slotKey === "section2Image1Url"
-            ? "showSection2Image1"
-            : slotKey === "section2Image2Url"
-            ? "showSection2Image2"
-            : "showAboutImage";
+              ? "showSection2Image1"
+              : slotKey === "section2Image2Url"
+                ? "showSection2Image2"
+                : "showAboutImage";
 
         return {
           ...prev,
@@ -340,7 +373,8 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
   };
 
   // Save All Changes
-  const handleSave = async () => {
+  const handleSave = useCallback(async (): Promise<boolean> => {
+    const snapshotAtSave = currentSnapshotRef.current;
     setIsSaving(true);
     setSaveMessage(null);
 
@@ -357,6 +391,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
       });
 
       if (result.success) {
+        setSavedSnapshot(snapshotAtSave);
         setSaveMessage({
           type: "success",
           text: "All landing page changes saved and published live!",
@@ -364,15 +399,84 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
         if (result.page.slug !== initialPage.slug) {
           router.replace(`/lp-admin/${initialPage.id}/edit`);
         }
+        return true;
       }
+      return false;
     } catch (err: any) {
       setSaveMessage({
         type: "error",
         text: err.message || "Failed to save landing page.",
       });
+      return false;
     } finally {
       setIsSaving(false);
     }
+  }, [
+    initialPage.id,
+    initialPage.slug,
+    title,
+    slug,
+    whatsappUrl,
+    metaPixelId,
+    isPublished,
+    showPlaceholders,
+    content,
+    media,
+    router,
+  ]);
+
+  const {
+    isModalOpen: isUnsavedModalOpen,
+    isSaving: isSavingBeforeLeave,
+    saveError: unsavedSaveError,
+    handleSaveAndLeave,
+    handleDiscardAndLeave,
+    handleCancelModal,
+  } = useUnsavedChangesGuard({
+    isDirty,
+    onSave: handleSave,
+  });
+
+  const confirmDeleteLPItem = () => {
+    if (!itemToDelete) return;
+    if (itemToDelete.kind === "video") {
+      setMedia((prev) => ({ ...prev, videoEmbedUrl: "", videoTitle: "" }));
+    } else if (itemToDelete.kind === "image") {
+      if (itemToDelete.slot === "hero") {
+        setMedia((prev) => ({ ...prev, heroImageUrl: "", heroCaption: "" }));
+      } else if (itemToDelete.slot === "sec2_1") {
+        setMedia((prev) => ({ ...prev, section2Image1Url: "" }));
+      } else if (itemToDelete.slot === "sec2_2") {
+        setMedia((prev) => ({ ...prev, section2Image2Url: "" }));
+      } else if (itemToDelete.slot === "about") {
+        setMedia((prev) => ({ ...prev, aboutImageUrl: "" }));
+      }
+    } else if (itemToDelete.kind === "bullet") {
+      setContent((prev) => ({
+        ...prev,
+        opportunity: {
+          ...prev.opportunity,
+          checklist: prev.opportunity.checklist.filter((_, i) => i !== itemToDelete.idx),
+        },
+      }));
+    } else if (itemToDelete.kind === "question") {
+      setContent((prev) => ({
+        ...prev,
+        clarity: {
+          ...prev.clarity,
+          questions: prev.clarity.questions.filter((_, i) => i !== itemToDelete.idx),
+        },
+      }));
+    } else if (itemToDelete.kind === "paragraph") {
+      setContent((prev) => ({
+        ...prev,
+        about: {
+          ...prev.about,
+          paragraphs: prev.about.paragraphs.filter((_, i) => i !== itemToDelete.idx),
+        },
+      }));
+    }
+    setItemToDelete(null);
   };
 
   return (
@@ -394,11 +498,10 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                   {title || "Untitled Landing Page"}
                 </h1>
                 <span
-                  className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
-                    isPublished
+                  className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${isPublished
                       ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                       : "bg-amber-50 text-amber-700 border border-amber-200"
-                  }`}
+                    }`}
                 >
                   {isPublished ? "Live" : "Draft"}
                 </span>
@@ -446,11 +549,10 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
         {saveMessage && (
           <div className="max-w-7xl mx-auto mt-2">
             <div
-              className={`p-2.5 rounded-xl text-xs font-medium flex items-center justify-between ${
-                saveMessage.type === "success"
+              className={`p-2.5 rounded-xl text-xs font-medium flex items-center justify-between ${saveMessage.type === "success"
                   ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
                   : "bg-rose-50 border border-rose-200 text-rose-800"
-              }`}
+                }`}
             >
               <div className="flex items-center gap-2">
                 {saveMessage.type === "success" ? (
@@ -476,11 +578,10 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
         <div className="max-w-7xl mx-auto flex space-x-1 sm:space-x-4 overflow-x-auto py-2 scrollbar-none">
           <button
             onClick={() => setActiveTab("settings")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
-              activeTab === "settings"
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${activeTab === "settings"
                 ? "bg-sky-50 text-[#2B82C9] border border-sky-200 shadow-sm"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
+              }`}
           >
             <Settings className="w-4 h-4" />
             <span>URL & Settings</span>
@@ -488,11 +589,10 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
           <button
             onClick={() => setActiveTab("media")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
-              activeTab === "media"
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${activeTab === "media"
                 ? "bg-sky-50 text-[#2B82C9] border border-sky-200 shadow-sm"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
+              }`}
           >
             <ImageIcon className="w-4 h-4" />
             <span>Media & Video</span>
@@ -500,11 +600,10 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
           <button
             onClick={() => setActiveTab("copy")}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
-              activeTab === "copy"
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${activeTab === "copy"
                 ? "bg-sky-50 text-[#2B82C9] border border-sky-200 shadow-sm"
                 : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-            }`}
+              }`}
           >
             <FileText className="w-4 h-4" />
             <span>Section Copy</span>
@@ -651,14 +750,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                   <button
                     type="button"
                     onClick={() => setIsPublished(!isPublished)}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                      isPublished ? "bg-emerald-500" : "bg-slate-300"
-                    }`}
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${isPublished ? "bg-emerald-500" : "bg-slate-300"
+                      }`}
                   >
                     <span
-                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-                        isPublished ? "translate-x-5" : "translate-x-0"
-                      }`}
+                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${isPublished ? "translate-x-5" : "translate-x-0"
+                        }`}
                     />
                   </button>
                 </div>
@@ -702,11 +799,10 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
             {/* Video Manager Card */}
             <div
-              className={`bg-white border rounded-3xl p-6 sm:p-8 space-y-6 transition-all shadow-sm ${
-                media.showVideo === false
+              className={`bg-white border rounded-3xl p-6 sm:p-8 space-y-6 transition-all shadow-sm ${media.showVideo === false
                   ? "border-slate-200 opacity-75"
                   : "border-slate-200"
-              }`}
+                }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -738,9 +834,8 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           showVideo: prev.showVideo === false ? true : false,
                         }))
                       }
-                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                        media.showVideo !== false ? "bg-emerald-500" : "bg-slate-300"
-                      }`}
+                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${media.showVideo !== false ? "bg-emerald-500" : "bg-slate-300"
+                        }`}
                       title={
                         media.showVideo !== false
                           ? "Hide video on live page"
@@ -748,9 +843,8 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                       }
                     >
                       <span
-                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-                          media.showVideo !== false ? "translate-x-4" : "translate-x-0"
-                        }`}
+                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${media.showVideo !== false ? "translate-x-4" : "translate-x-0"
+                          }`}
                       />
                     </button>
                   </div>
@@ -804,13 +898,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                     <button
                       type="button"
                       onClick={() =>
-                        setMedia((prev) => ({
-                          ...prev,
-                          videoEmbedUrl: "",
-                          videoTitle: "",
-                        }))
+                        setItemToDelete({
+                          kind: "video",
+                          label: media.videoTitle || "Hosted Video Embed",
+                        })
                       }
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Remove Video Embed</span>
@@ -875,11 +968,11 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                   fileInputRef={heroFileRef}
                   onUpload={(e) => handleImageUpload(e, "heroImageUrl")}
                   onClear={() =>
-                    setMedia((prev) => ({
-                      ...prev,
-                      heroImageUrl: "",
-                      heroCaption: "",
-                    }))
+                    setItemToDelete({
+                      kind: "image",
+                      slot: "hero",
+                      label: "Hero Section Image",
+                    })
                   }
                   onUrlChange={(url) =>
                     setMedia((prev) => ({
@@ -906,7 +999,11 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                   fileInputRef={sec2Img1FileRef}
                   onUpload={(e) => handleImageUpload(e, "section2Image1Url")}
                   onClear={() =>
-                    setMedia((prev) => ({ ...prev, section2Image1Url: "" }))
+                    setItemToDelete({
+                      kind: "image",
+                      slot: "sec2_1",
+                      label: "Field Installation Photo 1",
+                    })
                   }
                   onUrlChange={(url) =>
                     setMedia((prev) => ({
@@ -930,7 +1027,11 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                   fileInputRef={sec2Img2FileRef}
                   onUpload={(e) => handleImageUpload(e, "section2Image2Url")}
                   onClear={() =>
-                    setMedia((prev) => ({ ...prev, section2Image2Url: "" }))
+                    setItemToDelete({
+                      kind: "image",
+                      slot: "sec2_2",
+                      label: "Field Installation Photo 2",
+                    })
                   }
                   onUrlChange={(url) =>
                     setMedia((prev) => ({
@@ -954,7 +1055,11 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                   fileInputRef={aboutImgFileRef}
                   onUpload={(e) => handleImageUpload(e, "aboutImageUrl")}
                   onClear={() =>
-                    setMedia((prev) => ({ ...prev, aboutImageUrl: "" }))
+                    setItemToDelete({
+                      kind: "image",
+                      slot: "about",
+                      label: "About & Vision Banner Image",
+                    })
                   }
                   onUrlChange={(url) =>
                     setMedia((prev) => ({
@@ -989,11 +1094,10 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                 <button
                   key={sec.id}
                   onClick={() => setActiveCopySection(sec.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-                    activeCopySection === sec.id
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${activeCopySection === sec.id
                       ? "bg-sky-50 text-[#2B82C9] border border-sky-200 shadow-sm"
                       : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-                  }`}
+                    }`}
                 >
                   {sec.label}
                 </button>
@@ -1229,19 +1333,14 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                       />
                       <button
                         type="button"
-                        onClick={() => {
-                          const updated = content.opportunity.checklist.filter(
-                            (_, i) => i !== idx
-                          );
-                          setContent((prev) => ({
-                            ...prev,
-                            opportunity: {
-                              ...prev.opportunity,
-                              checklist: updated,
-                            },
-                          }));
-                        }}
-                        className="p-2 text-slate-400 hover:text-rose-600"
+                        onClick={() =>
+                          setItemToDelete({
+                            kind: "bullet",
+                            idx,
+                            label: bullet || `Opportunity Bullet #${idx + 1}`,
+                          })
+                        }
+                        className="p-2 text-slate-400 hover:text-rose-600 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1437,16 +1536,14 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                       />
                       <button
                         type="button"
-                        onClick={() => {
-                          const updated = content.clarity.questions.filter(
-                            (_, i) => i !== idx
-                          );
-                          setContent((prev) => ({
-                            ...prev,
-                            clarity: { ...prev.clarity, questions: updated },
-                          }));
-                        }}
-                        className="p-2 text-slate-400 hover:text-rose-600"
+                        onClick={() =>
+                          setItemToDelete({
+                            kind: "question",
+                            idx,
+                            label: q || `Question #${idx + 1}`,
+                          })
+                        }
+                        className="p-2 text-slate-400 hover:text-rose-600 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1742,16 +1839,14 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         />
                         <button
                           type="button"
-                          onClick={() => {
-                            const updated = content.about.paragraphs.filter(
-                              (_, i) => i !== idx
-                            );
-                            setContent((prev) => ({
-                              ...prev,
-                              about: { ...prev.about, paragraphs: updated },
-                            }));
-                          }}
-                          className="p-2 text-slate-400 hover:text-rose-600 pt-2.5"
+                          onClick={() =>
+                            setItemToDelete({
+                              kind: "paragraph",
+                              idx,
+                              label: `Story Paragraph #${idx + 1}`,
+                            })
+                          }
+                          className="p-2 text-slate-400 hover:text-rose-600 pt-2.5 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1865,6 +1960,22 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
           </div>
         )}
       </main>
+
+      <UnsavedChangesModal
+        isOpen={isUnsavedModalOpen}
+        isSaving={isSavingBeforeLeave}
+        saveError={unsavedSaveError || (saveMessage?.type === "error" ? saveMessage.text : null)}
+        onSaveAndLeave={handleSaveAndLeave}
+        onDiscardAndLeave={handleDiscardAndLeave}
+        onCancel={handleCancelModal}
+      />
+
+      <ConfirmDeleteModal
+        isOpen={Boolean(itemToDelete)}
+        itemName={itemToDelete?.label || "media asset"}
+        onConfirm={confirmDeleteLPItem}
+        onCancel={() => setItemToDelete(null)}
+      />
     </div>
   );
 }
@@ -1904,9 +2015,8 @@ function ImageSlotCard({
 }: ImageSlotCardProps) {
   return (
     <div
-      className={`bg-white border rounded-3xl p-5 space-y-4 flex flex-col justify-between transition-all shadow-sm ${
-        !isEnabled ? "border-slate-200 opacity-75" : "border-slate-200"
-      }`}
+      className={`bg-white border rounded-3xl p-5 space-y-4 flex flex-col justify-between transition-all shadow-sm ${!isEnabled ? "border-slate-200 opacity-75" : "border-slate-200"
+        }`}
     >
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
@@ -1925,15 +2035,13 @@ function ImageSlotCard({
             <button
               type="button"
               onClick={() => onToggleEnabled(!isEnabled)}
-              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                isEnabled ? "bg-emerald-500" : "bg-slate-300"
-              }`}
+              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${isEnabled ? "bg-emerald-500" : "bg-slate-300"
+                }`}
               title={isEnabled ? "Hide on live page" : "Show on live page"}
             >
               <span
-                className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-                  isEnabled ? "translate-x-4" : "translate-x-0"
-                }`}
+                className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${isEnabled ? "translate-x-4" : "translate-x-0"
+                  }`}
               />
             </button>
           </div>

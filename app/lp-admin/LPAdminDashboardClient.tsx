@@ -33,6 +33,8 @@ import {
   togglePublishLandingPage,
   deleteLandingPage,
 } from "./actions/lp-actions";
+import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
+import UnsavedChangesModal from "@/components/ui/UnsavedChangesModal";
 
 interface LPAdminDashboardClientProps {
   initialPages: SerializedLandingPage[];
@@ -86,6 +88,16 @@ export default function LPAdminDashboardClient({
   const [bulkLoading, setBulkLoading] = useState(false);
   const [bulkError, setBulkError] = useState<string | null>(null);
 
+  // Delete Confirmation Modal state
+  const [deleteTargetPage, setDeleteTargetPage] = useState<SerializedLandingPage | null>(null);
+  const [isDeletingPage, setIsDeletingPage] = useState(false);
+  const [deletePageError, setDeletePageError] = useState<string | null>(null);
+
+  // Modal Unsaved Changes Prompt state
+  const [discardPromptModal, setDiscardPromptModal] = useState<"create" | "duplicate" | "bulk" | null>(null);
+  const [dupInitialSnapshot, setDupInitialSnapshot] = useState("");
+  const [bulkInitialSnapshot, setBulkInitialSnapshot] = useState("");
+
   // Action status feedback
   const [actionNotice, setActionNotice] = useState<string | null>(null);
 
@@ -112,14 +124,13 @@ export default function LPAdminDashboardClient({
       statusFilter === "ALL"
         ? true
         : statusFilter === "PUBLISHED"
-        ? p.isPublished
-        : !p.isPublished;
+          ? p.isPublished
+          : !p.isPublished;
     return matchesSearch && matchesStatus;
   });
 
   // Handlers
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitCreateLandingPage = async (): Promise<boolean> => {
     setCreateError(null);
     setCreateLoading(true);
 
@@ -136,27 +147,40 @@ export default function LPAdminDashboardClient({
         setCreateTitle("");
         setCreateSlug("");
         setCreateWhatsapp("");
+        setDiscardPromptModal(null);
         // Reload page to refresh RSC state
         window.location.reload();
+        return true;
       }
+      return false;
     } catch (err: any) {
       setCreateError(err.message || "Failed to create landing page.");
+      return false;
     } finally {
       setCreateLoading(false);
     }
   };
 
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitCreateLandingPage();
+  };
+
   const openDuplicateModal = (page: SerializedLandingPage) => {
+    const initialTitle = `${page.title} (Copy)`;
+    const initialSlug = cleanInputSlug(`${page.slug}-copy`);
     setDupSourceId(page.id);
-    setDupTitle(`${page.title} (Copy)`);
-    setDupSlug(cleanInputSlug(`${page.slug}-copy`));
+    setDupTitle(initialTitle);
+    setDupSlug(initialSlug);
     setDupPlaceholders(false);
     setDupError(null);
+    setDupInitialSnapshot(
+      JSON.stringify({ title: initialTitle, slug: initialSlug, placeholders: false })
+    );
     setSingleDupModalOpen(true);
   };
 
-  const handleDuplicate = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitDuplicateLandingPage = async (): Promise<boolean> => {
     setDupError(null);
     setDupLoading(true);
 
@@ -171,17 +195,25 @@ export default function LPAdminDashboardClient({
       if (res.success) {
         showNotice(`Duplicated landing page: /lp/${res.slug}`);
         setSingleDupModalOpen(false);
+        setDiscardPromptModal(null);
         window.location.reload();
+        return true;
       }
+      return false;
     } catch (err: any) {
       setDupError(err.message || "Failed to duplicate landing page.");
+      return false;
     } finally {
       setDupLoading(false);
     }
   };
 
-  const handleBulkDuplicate = async (e: React.FormEvent) => {
+  const handleDuplicate = async (e: React.FormEvent) => {
     e.preventDefault();
+    await submitDuplicateLandingPage();
+  };
+
+  const submitBulkDuplicateLandingPages = async (): Promise<boolean> => {
     setBulkError(null);
     setBulkLoading(true);
 
@@ -195,13 +227,22 @@ export default function LPAdminDashboardClient({
       if (res.success) {
         showNotice(`Successfully generated ${res.count} campaign landing pages!`);
         setBulkDupModalOpen(false);
+        setDiscardPromptModal(null);
         window.location.reload();
+        return true;
       }
+      return false;
     } catch (err: any) {
       setBulkError(err.message || "Failed to create batch duplicates.");
+      return false;
     } finally {
       setBulkLoading(false);
     }
+  };
+
+  const handleBulkDuplicate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitBulkDuplicateLandingPages();
   };
 
   const handleTogglePublish = async (id: string, currentTitle: string) => {
@@ -218,23 +259,71 @@ export default function LPAdminDashboardClient({
     }
   };
 
-  const handleDelete = async (page: SerializedLandingPage) => {
-    if (page.slug === "solar") {
-      alert("The master 'solar' landing page cannot be deleted.");
-      return;
-    }
+  const openDeletePageModal = (page: SerializedLandingPage) => {
+    if (page.slug === "solar") return;
+    setDeletePageError(null);
+    setDeleteTargetPage(page);
+  };
 
-    const confirmDelete = window.confirm(
-      `Are you sure you want to delete the landing page '${page.title}' (/lp/${page.slug})? This action cannot be undone.`
-    );
-    if (!confirmDelete) return;
+  const handleConfirmDeletePage = async () => {
+    if (!deleteTargetPage || deleteTargetPage.slug === "solar") return;
+    setIsDeletingPage(true);
+    setDeletePageError(null);
 
     try {
-      await deleteLandingPage(page.id);
-      setPages((prev) => prev.filter((p) => p.id !== page.id));
-      showNotice(`Deleted landing page '/lp/${page.slug}'.`);
+      await deleteLandingPage(deleteTargetPage.id);
+      setPages((prev) => prev.filter((p) => p.id !== deleteTargetPage.id));
+      showNotice(`Deleted landing page '/lp/${deleteTargetPage.slug}'.`);
+      setDeleteTargetPage(null);
     } catch (err: any) {
-      alert(err.message || "Failed to delete landing page.");
+      setDeletePageError(err?.message || "Failed to delete landing page.");
+    } finally {
+      setIsDeletingPage(false);
+    }
+  };
+
+  const isCreateDirty = Boolean(
+    createTitle.trim() || createSlug.trim() || createWhatsapp.trim()
+  );
+  const isDuplicateDirty =
+    singleDupModalOpen &&
+    JSON.stringify({
+      title: dupTitle,
+      slug: dupSlug,
+      placeholders: dupPlaceholders,
+    }) !== dupInitialSnapshot;
+  const isBulkDirty =
+    bulkDupModalOpen &&
+    JSON.stringify({
+      sourceId: bulkSourceId,
+      placeholders: bulkPlaceholders,
+      rows: bulkRows,
+    }) !== bulkInitialSnapshot;
+
+  const attemptCloseCreateModal = () => {
+    if (createLoading) return;
+    if (isCreateDirty) {
+      setDiscardPromptModal("create");
+    } else {
+      setCreateModalOpen(false);
+    }
+  };
+
+  const attemptCloseDuplicateModal = () => {
+    if (dupLoading) return;
+    if (isDuplicateDirty) {
+      setDiscardPromptModal("duplicate");
+    } else {
+      setSingleDupModalOpen(false);
+    }
+  };
+
+  const attemptCloseBulkModal = () => {
+    if (bulkLoading) return;
+    if (isBulkDirty) {
+      setDiscardPromptModal("bulk");
+    } else {
+      setBulkDupModalOpen(false);
     }
   };
 
@@ -245,11 +334,11 @@ export default function LPAdminDashboardClient({
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col antialiased">
-      
+
       {/* ─── Top Studio Navbar ─── */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
-          
+
           {/* Brand Left */}
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white p-1 border border-slate-200 flex items-center justify-center shrink-0 shadow-2xs">
@@ -303,7 +392,7 @@ export default function LPAdminDashboardClient({
 
       {/* ─── Main Content ─── */}
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8">
-        
+
         {/* Toast Notice */}
         {actionNotice && (
           <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center justify-between shadow-sm animate-in fade-in">
@@ -347,6 +436,13 @@ export default function LPAdminDashboardClient({
             <button
               onClick={() => {
                 setBulkError(null);
+                setBulkInitialSnapshot(
+                  JSON.stringify({
+                    sourceId: bulkSourceId,
+                    placeholders: bulkPlaceholders,
+                    rows: bulkRows,
+                  })
+                );
                 setBulkDupModalOpen(true);
               }}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-[#2B82C9] hover:bg-[#226ba8] text-white shadow-sm active:scale-95 transition cursor-pointer"
@@ -411,11 +507,10 @@ export default function LPAdminDashboardClient({
               <button
                 key={filter}
                 onClick={() => setStatusFilter(filter)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                  statusFilter === filter
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${statusFilter === filter
                     ? "bg-amber-50 text-amber-800 border-amber-300"
                     : "text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border-slate-200"
-                }`}
+                  }`}
               >
                 {filter}
               </button>
@@ -479,11 +574,10 @@ export default function LPAdminDashboardClient({
                       <td className="px-6 py-4">
                         <button
                           onClick={() => handleTogglePublish(page.id, page.title)}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${
-                            page.isPublished
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${page.isPublished
                               ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
                               : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
-                          }`}
+                            }`}
                           title="Click to toggle status"
                         >
                           {page.isPublished ? (
@@ -559,12 +653,11 @@ export default function LPAdminDashboardClient({
                           {/* Delete */}
                           <button
                             disabled={page.slug === "solar"}
-                            onClick={() => handleDelete(page)}
-                            className={`p-2 rounded-xl transition border ${
-                              page.slug === "solar"
+                            onClick={() => openDeletePageModal(page)}
+                            className={`p-2 rounded-xl transition border ${page.slug === "solar"
                                 ? "text-slate-400 bg-slate-100 border-slate-200 cursor-not-allowed"
                                 : "text-red-700 hover:bg-red-100 bg-red-50 border-red-200 cursor-pointer"
-                            }`}
+                              }`}
                             title={
                               page.slug === "solar"
                                 ? "Master page is protected"
@@ -588,8 +681,14 @@ export default function LPAdminDashboardClient({
           MODAL 1: CREATE NEW LANDING PAGE
          ═════════════════════════════════════════════ */}
       {createModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-lg bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xl text-slate-900 space-y-6 relative">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in"
+          onClick={attemptCloseCreateModal}
+        >
+          <div
+            className="w-full max-w-lg bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xl text-slate-900 space-y-6 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between pb-4 border-b border-slate-200">
               <div className="space-y-1">
                 <h3 className="text-lg font-bold text-slate-900">Create New Landing Page</h3>
@@ -598,7 +697,8 @@ export default function LPAdminDashboardClient({
                 </p>
               </div>
               <button
-                onClick={() => setCreateModalOpen(false)}
+                type="button"
+                onClick={attemptCloseCreateModal}
                 className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -671,7 +771,7 @@ export default function LPAdminDashboardClient({
               <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-200">
                 <button
                   type="button"
-                  onClick={() => setCreateModalOpen(false)}
+                  onClick={attemptCloseCreateModal}
                   className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer"
                 >
                   Cancel
@@ -694,8 +794,14 @@ export default function LPAdminDashboardClient({
           MODAL 2: SINGLE DUPLICATE
          ═════════════════════════════════════════════ */}
       {singleDupModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-lg bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xl text-slate-900 space-y-6 relative">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in"
+          onClick={attemptCloseDuplicateModal}
+        >
+          <div
+            className="w-full max-w-lg bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xl text-slate-900 space-y-6 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between pb-4 border-b border-slate-200">
               <div className="space-y-1">
                 <h3 className="text-lg font-bold text-slate-900">Duplicate Landing Page</h3>
@@ -704,7 +810,8 @@ export default function LPAdminDashboardClient({
                 </p>
               </div>
               <button
-                onClick={() => setSingleDupModalOpen(false)}
+                type="button"
+                onClick={attemptCloseDuplicateModal}
                 className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -774,7 +881,7 @@ export default function LPAdminDashboardClient({
               <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-200">
                 <button
                   type="button"
-                  onClick={() => setSingleDupModalOpen(false)}
+                  onClick={attemptCloseDuplicateModal}
                   className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer"
                 >
                   Cancel
@@ -797,8 +904,14 @@ export default function LPAdminDashboardClient({
           MODAL 3: BULK DUPLICATE (7 PAGES)
          ═════════════════════════════════════════════ */}
       {bulkDupModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in overflow-y-auto">
-          <div className="w-full max-w-3xl my-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xl text-slate-900 space-y-6 relative">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in overflow-y-auto"
+          onClick={attemptCloseBulkModal}
+        >
+          <div
+            className="w-full max-w-3xl my-8 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xl text-slate-900 space-y-6 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between pb-4 border-b border-slate-200">
               <div className="space-y-1">
                 <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -810,7 +923,8 @@ export default function LPAdminDashboardClient({
                 </p>
               </div>
               <button
-                onClick={() => setBulkDupModalOpen(false)}
+                type="button"
+                onClick={attemptCloseBulkModal}
                 className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -917,7 +1031,7 @@ export default function LPAdminDashboardClient({
               <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-200">
                 <button
                   type="button"
-                  onClick={() => setBulkDupModalOpen(false)}
+                  onClick={attemptCloseBulkModal}
                   className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition cursor-pointer"
                 >
                   Cancel
@@ -936,6 +1050,64 @@ export default function LPAdminDashboardClient({
         </div>
       )}
 
+      <ConfirmDeleteModal
+        isOpen={Boolean(deleteTargetPage)}
+        itemName={deleteTargetPage ? `${deleteTargetPage.title} (/lp/${deleteTargetPage.slug})` : "landing page"}
+        errorMessage={deletePageError}
+        isDeleting={isDeletingPage}
+        onConfirm={handleConfirmDeletePage}
+        onCancel={() => {
+          if (!isDeletingPage) {
+            setDeleteTargetPage(null);
+            setDeletePageError(null);
+          }
+        }}
+      />
+
+      <UnsavedChangesModal
+        isOpen={Boolean(discardPromptModal)}
+        isSaving={createLoading || dupLoading || bulkLoading}
+        saveError={
+          discardPromptModal === "create"
+            ? createError
+            : discardPromptModal === "duplicate"
+            ? dupError
+            : bulkError
+        }
+        canSave={
+          discardPromptModal === "create"
+            ? Boolean(createTitle.trim() && createSlug.trim())
+            : discardPromptModal === "duplicate"
+            ? Boolean(dupTitle.trim() && dupSlug.trim())
+            : bulkRows.every((r) => Boolean(r.title.trim() && r.slug.trim()))
+        }
+        onSaveAndLeave={async () => {
+          if (discardPromptModal === "create") {
+            await submitCreateLandingPage();
+          } else if (discardPromptModal === "duplicate") {
+            await submitDuplicateLandingPage();
+          } else if (discardPromptModal === "bulk") {
+            await submitBulkDuplicateLandingPages();
+          }
+        }}
+        onDiscardAndLeave={() => {
+          if (discardPromptModal === "create") {
+            setCreateModalOpen(false);
+            setCreateTitle("");
+            setCreateSlug("");
+            setCreateWhatsapp("");
+            setCreateError(null);
+          } else if (discardPromptModal === "duplicate") {
+            setSingleDupModalOpen(false);
+            setDupError(null);
+          } else if (discardPromptModal === "bulk") {
+            setBulkDupModalOpen(false);
+            setBulkError(null);
+          }
+          setDiscardPromptModal(null);
+        }}
+        onCancel={() => setDiscardPromptModal(null)}
+      />
     </div>
   );
 }
