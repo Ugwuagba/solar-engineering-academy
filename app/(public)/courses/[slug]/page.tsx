@@ -205,7 +205,7 @@ export default async function CourseDetailPage({
                     <h2 className="text-xl font-bold text-slate-900 tracking-tight uppercase">
                       LEARNING OUTCOMES
                     </h2>
-                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
+                    <p className="text-sm font-medium text-slate-500 mt-1">
                       After completing the course, the learner should be able to:
                     </p>
                   </div>
@@ -358,7 +358,7 @@ export default async function CourseDetailPage({
                   <h2 className="text-xl font-bold text-slate-900 tracking-tight">
                     Who this course is for:
                   </h2>
-                  <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-1 mb-3">
+                  <p className="text-sm font-medium text-slate-500 mt-1 mb-3">
                     This course is for:
                   </p>
                 </div>

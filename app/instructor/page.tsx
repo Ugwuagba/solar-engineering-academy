@@ -249,23 +249,23 @@ export default async function InstructorStudioPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#070e1b] text-slate-100 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-slate-50 text-slate-900 p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto space-y-8">
         {/* ─── Header Section ─── */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                 <GraduationCap className="w-3.5 h-3.5" /> INSTRUCTOR STUDIO
               </span>
               <span className="text-xs text-slate-500 font-mono">
                 CURRICULUM &amp; REVENUE LEDGER
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               Course Authoring &amp; Student Rosters
             </h1>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-slate-600">
               Draft technical modules, inspect admin approval states, and track enrolled &amp; paid students across your syllabi.
             </p>
           </div>
@@ -273,78 +273,78 @@ export default async function InstructorStudioPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 transition"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> My Classroom
             </Link>
             <Link
               href="/instructor/courses/new"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-950 bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 shadow-lg shadow-emerald-500/20 active:scale-95 transition-all"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#2B82C9] hover:bg-[#1e68a6] shadow-sm active:scale-95 transition-all"
             >
-              <Plus className="w-4 h-4 text-slate-950" />
+              <Plus className="w-4 h-4 text-white" />
               <span>Create New Program</span>
             </Link>
           </div>
         </div>
 
-        {/* ─── 5 Crisp Dark-Mode KPI Cards ─── */}
+        {/* ─── 5 Crisp Light-Mode KPI Cards ─── */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
           {/* 1. My Courses */}
-          <div className="bg-[#0b1528] border border-slate-800 rounded-xl p-4">
-            <div className="flex items-center justify-between text-slate-400 mb-1">
+          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div className="flex items-center justify-between text-slate-500 mb-1">
               <span className="text-xs font-medium">My Courses</span>
               <Layers className="w-4 h-4 text-slate-400" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-white">{totalCourses}</p>
-            <p className="text-[11px] text-slate-400 mt-1 font-mono">
+            <p className="text-xl sm:text-2xl font-bold text-slate-900">{totalCourses}</p>
+            <p className="text-[11px] text-slate-500 mt-1 font-mono">
               {publishedCount} Published • {draftCount} Drafts
             </p>
           </div>
 
           {/* 2. Enrolled Students */}
-          <div className="bg-[#0b1528] border border-slate-800 rounded-xl p-4">
-            <div className="flex items-center justify-between text-sky-400 mb-1">
-              <span className="text-xs font-medium text-slate-400">Enrolled Students</span>
-              <Users className="w-4 h-4 text-sky-400" />
+          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div className="flex items-center justify-between text-sky-600 mb-1">
+              <span className="text-xs font-medium text-slate-500">Enrolled Students</span>
+              <Users className="w-4 h-4 text-[#2B82C9]" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-white">{totalEnrolledStudents}</p>
-            <p className="text-[11px] text-slate-400 mt-1">Across your authored tracks</p>
+            <p className="text-xl sm:text-2xl font-bold text-slate-900">{totalEnrolledStudents}</p>
+            <p className="text-[11px] text-slate-500 mt-1">Across your authored tracks</p>
           </div>
 
           {/* 3. Paid Students */}
-          <div className="bg-[#0b1528] border border-slate-800 rounded-xl p-4">
-            <div className="flex items-center justify-between text-emerald-400 mb-1">
-              <span className="text-xs font-medium text-slate-400">Paid Students</span>
-              <CreditCard className="w-4 h-4 text-emerald-400" />
+          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div className="flex items-center justify-between text-emerald-600 mb-1">
+              <span className="text-xs font-medium text-slate-500">Paid Students</span>
+              <CreditCard className="w-4 h-4 text-emerald-600" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-emerald-400 font-mono">
+            <p className="text-xl sm:text-2xl font-bold text-emerald-600 font-mono">
               {totalPaidStudents}
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">Verified tuition enrollments</p>
+            <p className="text-[11px] text-slate-500 mt-1">Verified tuition enrollments</p>
           </div>
 
           {/* 4. Revenue Generated */}
-          <div className="bg-[#0b1528] border border-slate-800 rounded-xl p-4">
-            <div className="flex items-center justify-between text-emerald-400 mb-1">
-              <span className="text-xs font-medium text-slate-400">Revenue Generated</span>
-              <Receipt className="w-4 h-4 text-emerald-400" />
+          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div className="flex items-center justify-between text-emerald-600 mb-1">
+              <span className="text-xs font-medium text-slate-500">Revenue Generated</span>
+              <Receipt className="w-4 h-4 text-emerald-600" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-emerald-400 font-mono">
+            <p className="text-xl sm:text-2xl font-bold text-emerald-600 font-mono">
               ₦{totalRevenue.toLocaleString()}
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">Total course earnings</p>
+            <p className="text-[11px] text-slate-500 mt-1">Total course earnings</p>
           </div>
 
           {/* 5. Review Status */}
-          <div className="bg-[#0b1528] border border-slate-800 rounded-xl p-4 col-span-2 sm:col-span-1">
-            <div className="flex items-center justify-between text-amber-400 mb-1">
-              <span className="text-xs font-medium text-slate-400">Review Status</span>
-              <Clock className="w-4 h-4 text-amber-400" />
+          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm col-span-2 sm:col-span-1">
+            <div className="flex items-center justify-between text-amber-600 mb-1">
+              <span className="text-xs font-medium text-slate-500">Review Status</span>
+              <Clock className="w-4 h-4 text-amber-500" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-amber-400">
+            <p className="text-xl sm:text-2xl font-bold text-amber-600">
               {pendingCount} Pending
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-[11px] text-slate-500 mt-1">
               {revisionCount} Revisions requested
             </p>
           </div>

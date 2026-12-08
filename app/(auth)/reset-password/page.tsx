@@ -71,18 +71,18 @@ function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <div className="glass-panel py-8 px-6 sm:px-8 rounded-2xl border border-slate-800 space-y-6 text-center">
-        <div className="w-12 h-12 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center mx-auto">
+      <div className="bg-white py-8 px-6 sm:px-8 rounded-2xl border border-slate-200 shadow-lg space-y-6 text-center">
+        <div className="w-12 h-12 rounded-full bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto">
           <ShieldAlert className="w-6 h-6" />
         </div>
-        <h3 className="text-lg font-bold text-white">Invalid Reset Link</h3>
-        <p className="text-xs text-slate-400 leading-relaxed">
+        <h3 className="text-lg font-bold text-slate-900">Invalid Reset Link</h3>
+        <p className="text-xs text-slate-500 leading-relaxed">
           This password reset link is invalid or has expired. Please request a fresh reset link.
         </p>
         <div className="pt-2">
           <Link
             href="/forgot-password"
-            className="inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition-colors"
+            className="inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl bg-[#2B82C9] hover:bg-[#1e68a6] text-white font-bold text-xs transition-colors"
           >
             <span>Request New Reset Link</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -93,30 +93,30 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="glass-panel py-8 px-6 sm:px-8 rounded-2xl border border-slate-800 space-y-6">
+    <div className="bg-white py-8 px-6 sm:px-8 rounded-2xl border border-slate-200 shadow-lg space-y-6">
       {error && (
-        <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-2.5">
-          <ShieldAlert className="w-4 h-4 shrink-0" />
+        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2.5">
+          <ShieldAlert className="w-4 h-4 shrink-0 text-rose-600" />
           <span>{error}</span>
         </div>
       )}
 
       {success ? (
-        <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs space-y-2 text-center">
-          <CheckCircle2 className="w-6 h-6 mx-auto text-emerald-400" />
-          <p className="font-semibold text-sm">Password updated successfully!</p>
-          <p className="text-slate-300">
+        <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs space-y-2 text-center">
+          <CheckCircle2 className="w-6 h-6 mx-auto text-emerald-600" />
+          <p className="font-semibold text-sm text-emerald-900">Password updated successfully!</p>
+          <p className="text-emerald-700">
             Redirecting to sign-in portal...
           </p>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
               New Password
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="password"
                 required
@@ -124,17 +124,17 @@ function ResetPasswordForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 8 characters"
-                className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
+                className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2B82C9] transition-colors"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
               Confirm New Password
             </label>
             <div className="relative">
-              <KeyRound className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="password"
                 required
@@ -142,7 +142,7 @@ function ResetPasswordForm() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter your password"
-                className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
+                className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2B82C9] transition-colors"
               />
             </div>
           </div>
@@ -150,11 +150,11 @@ function ResetPasswordForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            className="w-full py-3 px-4 rounded-xl bg-[#2B82C9] hover:bg-[#1e68a6] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
           >
             {loading ? (
               <span className="flex items-center gap-2">
-                <span className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin"></span>
+                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                 Updating Password...
               </span>
             ) : (
@@ -172,10 +172,10 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative">
+    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative">
       <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10 text-center space-y-4">
         <Link href="/" className="inline-flex flex-col items-center gap-3 group">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border border-slate-700/60 flex items-center justify-center p-1.5 shrink-0 overflow-hidden shadow-xl shadow-black/40 group-hover:scale-105 transition-transform duration-200">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border border-slate-200 flex items-center justify-center p-1.5 shrink-0 overflow-hidden shadow-md group-hover:scale-105 transition-transform duration-200">
             <img 
               src="/images/subway-logo.png" 
               alt="Subway Schools Official Logo" 
@@ -184,18 +184,18 @@ export default function ResetPasswordPage() {
           </div>
 
           <div className="flex flex-col items-center text-center">
-            <span className="font-black text-xl sm:text-2xl tracking-wider text-white uppercase block leading-tight">
+            <span className="font-black text-xl sm:text-2xl tracking-wider text-slate-900 uppercase block leading-tight">
               SUBWAY SCHOOLS
             </span>
-            <span className="text-xs sm:text-sm text-slate-400 font-normal block leading-tight mt-1.5 tracking-tight max-w-xs sm:max-w-sm">
+            <span className="text-xs sm:text-sm text-slate-500 font-normal block leading-tight mt-1.5 tracking-tight max-w-xs sm:max-w-sm">
               Building Africa&apos;s Next Generation of Energy Professionals
             </span>
           </div>
         </Link>
-        <h2 className="text-2xl font-black text-white tracking-tight pt-2">
+        <h2 className="text-2xl font-black text-slate-900 tracking-tight pt-2">
           Choose a New Password
         </h2>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-slate-500">
           Create a secure, strong password for your Subway Schools candidate portal.
         </p>
       </div>
@@ -203,8 +203,8 @@ export default function ResetPasswordPage() {
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10 px-4 sm:px-0">
         <Suspense
           fallback={
-            <div className="glass-panel py-12 px-6 rounded-2xl border border-slate-800 flex justify-center items-center">
-              <div className="w-6 h-6 border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
+            <div className="bg-white py-12 px-6 rounded-2xl border border-slate-200 shadow-lg flex justify-center items-center">
+              <div className="w-6 h-6 border-2 border-[#2B82C9] border-t-transparent rounded-full animate-spin"></div>
             </div>
           }
         >

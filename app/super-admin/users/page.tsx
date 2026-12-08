@@ -475,22 +475,22 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#070e1b] text-slate-100 py-5 sm:py-6">
+    <div className="min-h-screen bg-slate-50 text-slate-900 py-5 sm:py-6">
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 space-y-8">
         
         {/* ─── Header Bar ─── */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                 <ShieldCheck className="w-3.5 h-3.5" /> SUPER ADMIN
               </span>
               <span className="text-xs text-slate-500 font-mono">EXECUTIVE CONTROL CENTER</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               Platform Administration
             </h1>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-slate-600">
               Manage staff permissions, review learner enrollments, and track institution-wide payment receipts.
             </p>
           </div>
@@ -498,13 +498,13 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
           <div className="flex items-center gap-3">
             <Link
               href="/admin"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 transition"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 shadow-2xs transition"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Admin Studio
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 transition"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 shadow-2xs transition"
             >
               My Dashboard
             </Link>
@@ -513,60 +513,60 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
 
         {/* ─── Metric Badges ─── */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
-          <div className="bg-[#0b1528] border border-slate-800 rounded-xl p-4">
-            <div className="flex items-center justify-between text-slate-400 mb-1">
+          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs">
+            <div className="flex items-center justify-between text-slate-500 mb-1">
               <span className="text-xs font-medium">Total Users</span>
-              <Users className="w-4 h-4 text-slate-400" />
+              <Users className="w-4 h-4 text-slate-500" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-white">{totalUsersCount}</p>
+            <p className="text-xl sm:text-2xl font-bold text-slate-900">{totalUsersCount}</p>
           </div>
 
-          <div className="bg-[#0b1528] border border-slate-800 rounded-xl p-4">
-            <div className="flex items-center justify-between text-amber-400 mb-1">
+          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs">
+            <div className="flex items-center justify-between text-slate-500 mb-1">
               <span className="text-xs font-medium">Super Admins</span>
-              <Shield className="w-4 h-4" />
+              <Shield className="w-4 h-4 text-amber-600" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-amber-400">{superAdminsCount}</p>
+            <p className="text-xl sm:text-2xl font-bold text-slate-900">{superAdminsCount}</p>
           </div>
 
-          <div className="bg-[#0b1528] border border-slate-800 rounded-xl p-4">
-            <div className="flex items-center justify-between text-sky-400 mb-1">
+          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs">
+            <div className="flex items-center justify-between text-slate-500 mb-1">
               <span className="text-xs font-medium">Program Admins</span>
-              <Briefcase className="w-4 h-4" />
+              <Briefcase className="w-4 h-4 text-[#2B82C9]" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-sky-400">{programAdminsCount}</p>
+            <p className="text-xl sm:text-2xl font-bold text-slate-900">{programAdminsCount}</p>
           </div>
 
-          <div className="bg-[#0b1528] border border-slate-800 rounded-xl p-4">
-            <div className="flex items-center justify-between text-emerald-400 mb-1">
+          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs">
+            <div className="flex items-center justify-between text-slate-500 mb-1">
               <span className="text-xs font-medium">Instructors</span>
-              <GraduationCap className="w-4 h-4" />
+              <GraduationCap className="w-4 h-4 text-emerald-600" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-emerald-400">{instructorsCount}</p>
+            <p className="text-xl sm:text-2xl font-bold text-slate-900">{instructorsCount}</p>
           </div>
 
-          <div className="bg-[#0b1528] border border-slate-800 rounded-xl p-4 col-span-2 sm:col-span-1">
-            <div className="flex items-center justify-between text-indigo-400 mb-1">
+          <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-2xs col-span-2 sm:col-span-1">
+            <div className="flex items-center justify-between text-slate-500 mb-1">
               <span className="text-xs font-medium">Learners</span>
-              <Users className="w-4 h-4" />
+              <Users className="w-4 h-4 text-indigo-600" />
             </div>
-            <p className="text-xl sm:text-2xl font-bold text-indigo-400">{learnersCount}</p>
+            <p className="text-xl sm:text-2xl font-bold text-slate-900">{learnersCount}</p>
           </div>
         </div>
 
         {/* ─── URL-Based Tab Navigation ─── */}
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-800 pb-2">
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200 pb-2">
           <Link
             href="/super-admin/users?tab=staff"
             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
               activeTab === "staff"
-                ? "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-md shadow-amber-500/5"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
+                ? "bg-amber-50 text-amber-800 border-amber-300 shadow-2xs"
+                : "bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 border-slate-200"
             }`}
           >
             <Shield className="w-3.5 h-3.5 shrink-0" />
             Staff Governance
-            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-100 text-slate-700 border border-slate-200">
               {staffCount}
             </span>
           </Link>
@@ -575,13 +575,13 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
             href="/super-admin/users?tab=learners"
             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
               activeTab === "learners"
-                ? "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-md shadow-amber-500/5"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
+                ? "bg-amber-50 text-amber-800 border-amber-300 shadow-2xs"
+                : "bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 border-slate-200"
             }`}
           >
             <GraduationCap className="w-3.5 h-3.5 shrink-0" />
             Enrolled Learners
-            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-100 text-slate-700 border border-slate-200">
               {learnersCount}
             </span>
           </Link>
@@ -590,13 +590,13 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
             href="/super-admin/users?tab=financials"
             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
               activeTab === "financials"
-                ? "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-md shadow-amber-500/5"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
+                ? "bg-amber-50 text-amber-800 border-amber-300 shadow-2xs"
+                : "bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 border-slate-200"
             }`}
           >
             <CreditCard className="w-3.5 h-3.5 shrink-0" />
             Payment Receipts
-            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-100 text-slate-700 border border-slate-200">
               ₦{totalRevenue.toLocaleString()}
             </span>
           </Link>
@@ -605,13 +605,13 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
             href="/super-admin/users?tab=courses"
             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
               activeTab === "courses"
-                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-md shadow-emerald-500/5"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-300 shadow-2xs"
+                : "bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 border-slate-200"
             }`}
           >
             <GraduationCap className="w-3.5 h-3.5 shrink-0" />
             Active Courses &amp; Rosters
-            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-100 text-slate-700 border border-slate-200">
               {publishedCoursesCount}
             </span>
           </Link>
@@ -620,13 +620,13 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
             href="/super-admin/users?tab=landing-pages"
             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
               activeTab === "landing-pages"
-                ? "bg-sky-500/10 text-sky-400 border-sky-500/30 shadow-md shadow-sky-500/5"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
+                ? "bg-blue-50 text-blue-700 border-blue-300 shadow-2xs"
+                : "bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 border-slate-200"
             }`}
           >
             <Layers className="w-3.5 h-3.5 shrink-0" />
             Landing Pages
-            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-100 text-slate-700 border border-slate-200">
               {landingPagesCount}
             </span>
           </Link>
@@ -635,13 +635,13 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
             href="/super-admin/users?tab=audit"
             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
               activeTab === "audit"
-                ? "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-md shadow-amber-500/5"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border-transparent"
+                ? "bg-amber-50 text-amber-800 border-amber-300 shadow-2xs"
+                : "bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-100 border-slate-200"
             }`}
           >
             <Activity className="w-3.5 h-3.5 shrink-0" />
             Activity &amp; Audit Trail
-            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">
+            <span className="ml-1 px-1.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-100 text-slate-700 border border-slate-200">
               {auditLogsCount}
             </span>
           </Link>
@@ -667,22 +667,22 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
             TAB 2: LEARNERS ONLY (?tab=learners)
            ═══════════════════════════════════════════════════════════════════════ */}
         {activeTab === "learners" && (
-          <div className="bg-[#0b1528] border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-white">Registered Learners Directory</h2>
-                <p className="text-xs text-slate-400">
+                <h2 className="text-lg font-bold text-slate-900">Registered Learners Directory</h2>
+                <p className="text-xs text-slate-500">
                   Track student cohort enrollments, course activity, and lifetime investment.
                 </p>
               </div>
-              <span className="text-xs font-mono text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-3 py-1 rounded-lg">
+              <span className="text-xs font-mono text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-lg">
                 {learnerUsers.length} {learnerUsers.length === 1 ? "Learner" : "Learners"}
               </span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#070e1b]/80 border-b border-slate-800 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                   <tr>
                     <th scope="col" className="px-4 py-3">Student Email</th>
                     <th scope="col" className="px-4 py-3">WhatsApp</th>
@@ -691,7 +691,7 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                     <th scope="col" className="px-4 py-3 text-right">Total Spent</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60 font-normal">
+                <tbody className="divide-y divide-slate-200 bg-white font-normal">
                   {learnerUsers.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-4 py-12 text-center text-slate-500">
@@ -714,19 +714,19 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                       );
 
                       return (
-                        <tr key={learner.id} className="hover:bg-slate-800/30 transition-colors">
+                        <tr key={learner.id} className="hover:bg-slate-50 transition-colors">
                           {/* Student Email */}
                           <td className="px-4 py-3 whitespace-nowrap">
                             <div className="flex items-center gap-2.5">
-                              <div className="w-8 h-8 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 font-semibold text-xs flex items-center justify-center uppercase shrink-0">
+                              <div className="w-8 h-8 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-semibold text-xs flex items-center justify-center uppercase shrink-0">
                                 {learner.email.charAt(0)}
                               </div>
                               <div className="min-w-0 max-w-[200px]">
-                                <div className="font-medium text-white text-xs sm:text-sm truncate" title={learner.email}>
+                                <div className="font-medium text-slate-900 text-xs sm:text-sm truncate" title={learner.email}>
                                   {learner.email}
                                 </div>
                                 {learner.name && (
-                                  <div className="text-xs text-slate-400 truncate" title={learner.name}>
+                                  <div className="text-xs text-slate-500 truncate" title={learner.name}>
                                     {learner.name}
                                   </div>
                                 )}
@@ -738,14 +738,14 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                           <td className="px-4 py-3 whitespace-nowrap">
                             {learner.whatsappNumber && chatUrl ? (
                               <div className="inline-flex items-center gap-2">
-                                <span className="font-mono text-xs text-slate-300">
+                                <span className="font-mono text-xs text-slate-700">
                                   {learner.whatsappNumber}
                                 </span>
                                 <a
                                   href={chatUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-[11px] font-semibold transition-colors"
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-colors"
                                   title={`Chat with ${learner.name || learner.email} on WhatsApp`}
                                 >
                                   <MessageCircle className="w-3 h-3" />
@@ -753,16 +753,16 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                                 </a>
                               </div>
                             ) : (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-800/80 text-slate-500 border border-slate-700/80">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
                                 Not provided
                               </span>
                             )}
                           </td>
 
                           {/* Joined Date */}
-                          <td className="px-4 py-3 whitespace-nowrap text-xs text-slate-400">
+                          <td className="px-4 py-3 whitespace-nowrap text-xs text-slate-500">
                             <div className="inline-flex items-center gap-1.5">
-                              <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                              <Calendar className="w-3.5 h-3.5 text-slate-400" />
                               {new Date(learner.createdAt).toLocaleDateString("en-US", {
                                 year: "numeric",
                                 month: "short",
@@ -778,13 +778,13 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                                 {learner.enrollments.map((enr) => (
                                   <span
                                     key={enr.id}
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-xs text-slate-200"
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-xs text-slate-800"
                                     title={enr.course.title}
                                   >
-                                    <span className="font-mono text-amber-400 font-semibold">
+                                    <span className="font-mono text-amber-700 font-semibold">
                                       {enr.course.code}
                                     </span>
-                                    <span className="text-slate-400 truncate max-w-[130px]">
+                                    <span className="text-slate-600 truncate max-w-[130px]">
                                       {enr.course.title}
                                     </span>
                                   </span>
@@ -796,7 +796,7 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                           </td>
 
                           {/* Total Spent */}
-                          <td className="px-4 py-3 whitespace-nowrap text-right font-mono font-semibold text-emerald-400">
+                          <td className="px-4 py-3 whitespace-nowrap text-right font-mono font-semibold text-emerald-700">
                             ₦{totalSpent.toLocaleString()}
                           </td>
                         </tr>
@@ -813,40 +813,40 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
             TAB 3: FINANCIALS & PAYMENTS (?tab=financials)
            ═══════════════════════════════════════════════════════════════════════ */}
         {activeTab === "financials" && (
-          <div className="bg-[#0b1528] border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-white">Payment Ledger & Receipts</h2>
-                <p className="text-xs text-slate-400">
+                <h2 className="text-lg font-bold text-slate-900">Payment Ledger &amp; Receipts</h2>
+                <p className="text-xs text-slate-500">
                   Comprehensive audit trail of course tuition, automated gateway transactions, and settlements.
                 </p>
               </div>
-              <span className="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-lg">
+              <span className="text-xs font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">
                 {payments.length} {payments.length === 1 ? "Transaction" : "Transactions"}
               </span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#070e1b]/80 border-b border-slate-800 text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                   <tr>
-                    <th scope="col" className="px-6 py-3.5">Transaction ID</th>
-                    <th scope="col" className="px-6 py-3.5">Student Email</th>
-                    <th scope="col" className="px-6 py-3.5">Course Paid For</th>
-                    <th scope="col" className="px-6 py-3.5">Amount</th>
-                    <th scope="col" className="px-6 py-3.5">Date</th>
-                    <th scope="col" className="px-6 py-3.5 text-right">Status</th>
+                    <th scope="col" className="px-4 py-3">Transaction ID</th>
+                    <th scope="col" className="px-4 py-3">Student Email</th>
+                    <th scope="col" className="px-4 py-3">Course Paid For</th>
+                    <th scope="col" className="px-4 py-3">Amount</th>
+                    <th scope="col" className="px-4 py-3">Date</th>
+                    <th scope="col" className="px-4 py-3 text-right">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60 font-normal">
+                <tbody className="divide-y divide-slate-200 bg-white font-normal">
                   {payments.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="px-6 py-16 text-center">
-                        <div className="w-12 h-12 rounded-full bg-slate-800/80 border border-slate-700 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <div className="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center mx-auto mb-3">
                           <Receipt className="w-6 h-6 text-slate-500" />
                         </div>
-                        <p className="text-sm font-semibold text-white">No payment transactions recorded yet</p>
-                        <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+                        <p className="text-sm font-semibold text-slate-900">No payment transactions recorded yet</p>
+                        <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
                           When learners complete course tuition payments, automated gateway receipts will appear here in real-time.
                         </p>
                       </td>
@@ -856,37 +856,37 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                       const isCompleted = p.status === "COMPLETED";
 
                       return (
-                        <tr key={p.id} className="hover:bg-slate-800/30 transition-colors">
+                        <tr key={p.id} className="hover:bg-slate-50 transition-colors">
                           {/* Transaction ID */}
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <span className="font-mono text-xs text-slate-400 bg-slate-900 px-2 py-1 rounded border border-slate-800">
+                          <td className="px-4 py-3.5 whitespace-nowrap">
+                            <span className="font-mono text-xs text-slate-700 bg-slate-100 px-2 py-1 rounded border border-slate-200">
                               {p.id.slice(0, 14)}...
                             </span>
                           </td>
 
                           {/* Student Email */}
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="font-medium text-white">{p.user?.email || "Unknown"}</div>
+                          <td className="px-4 py-3.5 whitespace-nowrap">
+                            <div className="font-medium text-slate-900">{p.user?.email || "Unknown"}</div>
                             {p.user?.name && (
                               <div className="text-xs text-slate-500">{p.user.name}</div>
                             )}
                           </td>
 
                           {/* Course Paid For */}
-                          <td className="px-6 py-4">
-                            <div className="font-medium text-slate-200">{p.course?.title}</div>
-                            <div className="font-mono text-xs text-amber-400">{p.course?.code}</div>
+                          <td className="px-4 py-3.5">
+                            <div className="font-medium text-slate-800">{p.course?.title}</div>
+                            <div className="font-mono text-xs text-amber-700">{p.course?.code}</div>
                           </td>
 
                           {/* Amount in Naira */}
-                          <td className="px-6 py-4 whitespace-nowrap font-mono font-bold text-white">
+                          <td className="px-4 py-3.5 whitespace-nowrap font-mono font-bold text-slate-900">
                             ₦{Number(p.amount).toLocaleString()}
                           </td>
 
                           {/* Date */}
-                          <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-400">
+                          <td className="px-4 py-3.5 whitespace-nowrap text-xs text-slate-500">
                             <div className="inline-flex items-center gap-1.5">
-                              <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                              <Calendar className="w-3.5 h-3.5 text-slate-400" />
                               {new Date(p.createdAt).toLocaleDateString("en-US", {
                                 year: "numeric",
                                 month: "short",
@@ -896,12 +896,12 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                           </td>
 
                           {/* Status */}
-                          <td className="px-6 py-4 whitespace-nowrap text-right">
+                          <td className="px-4 py-3.5 whitespace-nowrap text-right">
                             <span
                               className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                                 isCompleted
-                                  ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                                  : "bg-amber-500/10 text-amber-400 border-amber-500/30"
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                  : "bg-amber-50 text-amber-700 border-amber-200"
                               }`}
                             >
                               {isCompleted ? (
@@ -935,20 +935,20 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
         {activeTab === "landing-pages" && (
           <div className="space-y-6">
             {/* Top Info & Studio Link */}
-            <div className="bg-[#0b1528] border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                     <Globe className="w-3.5 h-3.5" /> Funnel System
                   </span>
                   <span className="text-xs text-slate-500 font-mono">
                     CMS &amp; CAMPAIGN PAGES
                   </span>
                 </div>
-                <h2 className="text-lg font-bold text-white">
+                <h2 className="text-lg font-bold text-slate-900">
                   Marketing &amp; Solar Landing Pages
                 </h2>
-                <p className="text-xs text-slate-400 max-w-2xl">
+                <p className="text-xs text-slate-600 max-w-2xl">
                   Manage all webinar conversion funnels, custom URL routes, media slots, and WhatsApp group routing. Staff accounts with the <strong>LP_EDITOR</strong> role have focused access to manage these pages.
                 </p>
               </div>
@@ -956,7 +956,7 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
               <div className="flex items-center gap-2 shrink-0">
                 <Link
                   href="/lp-admin"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-all cursor-pointer"
                 >
                   <Layers className="w-4 h-4" />
                   <span>Open Landing Page Studio</span>
@@ -966,32 +966,32 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
             </div>
 
             {/* Landing Pages Table */}
-            <div className="bg-[#0b1528] border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-bold text-white">Active Page Directory</h3>
-                  <p className="text-xs text-slate-400">
+                  <h3 className="text-base font-bold text-slate-900">Active Page Directory</h3>
+                  <p className="text-xs text-slate-500">
                     Showing all registered landing page slugs and their publish states.
                   </p>
                 </div>
-                <span className="text-xs font-mono text-slate-400 bg-slate-900 px-3 py-1 rounded-lg border border-slate-800">
+                <span className="text-xs font-mono text-slate-700 bg-slate-100 px-3 py-1 rounded-lg border border-slate-200">
                   {landingPages.length} {landingPages.length === 1 ? "Page" : "Pages"}
                 </span>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-[#070e1b]/80 border-b border-slate-800 text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                     <tr>
-                      <th scope="col" className="px-6 py-3.5">Page Title</th>
-                      <th scope="col" className="px-6 py-3.5">Live Route</th>
-                      <th scope="col" className="px-6 py-3.5">Status</th>
-                      <th scope="col" className="px-6 py-3.5">Placeholders</th>
-                      <th scope="col" className="px-6 py-3.5">Last Updated</th>
-                      <th scope="col" className="px-6 py-3.5 text-right">Actions</th>
+                      <th scope="col" className="px-4 py-3">Page Title</th>
+                      <th scope="col" className="px-4 py-3">Live Route</th>
+                      <th scope="col" className="px-4 py-3">Status</th>
+                      <th scope="col" className="px-4 py-3">Placeholders</th>
+                      <th scope="col" className="px-4 py-3">Last Updated</th>
+                      <th scope="col" className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 font-normal">
+                  <tbody className="divide-y divide-slate-200 bg-white font-normal">
                     {landingPages.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
@@ -1000,30 +1000,30 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                       </tr>
                     ) : (
                       landingPages.map((lp) => (
-                        <tr key={lp.id} className="hover:bg-slate-800/30 transition-colors">
+                        <tr key={lp.id} className="hover:bg-slate-50 transition-colors">
                           {/* Title */}
-                          <td className="px-6 py-4">
-                            <div className="font-medium text-white">{lp.title}</div>
+                          <td className="px-4 py-3.5">
+                            <div className="font-medium text-slate-900">{lp.title}</div>
                             {lp.slug === "solar" && (
-                              <span className="text-[10px] uppercase font-bold tracking-wider text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
+                              <span className="text-[10px] uppercase font-bold tracking-wider text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
                                 Master Template
                               </span>
                             )}
                           </td>
 
                           {/* Live Route */}
-                          <td className="px-6 py-4 whitespace-nowrap font-mono text-xs text-slate-300">
-                            <span className="text-slate-500">/lp/</span>
-                            <span className="text-amber-400 font-bold">{lp.slug}</span>
+                          <td className="px-4 py-3.5 whitespace-nowrap font-mono text-xs text-slate-600">
+                            <span className="text-slate-400">/lp/</span>
+                            <span className="text-[#2B82C9] font-bold">{lp.slug}</span>
                           </td>
 
                           {/* Status */}
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-4 py-3.5 whitespace-nowrap">
                             <span
                               className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                                 lp.isPublished
-                                  ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                                  : "bg-amber-500/10 text-amber-400 border-amber-500/30"
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                  : "bg-amber-50 text-amber-700 border-amber-200"
                               }`}
                             >
                               {lp.isPublished ? "Published" : "Draft"}
@@ -1031,12 +1031,12 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                           </td>
 
                           {/* Placeholders */}
-                          <td className="px-6 py-4 whitespace-nowrap text-xs">
+                          <td className="px-4 py-3.5 whitespace-nowrap text-xs">
                             <span
-                              className={`px-2 py-0.5 rounded-md font-mono text-[11px] ${
+                              className={`px-2 py-0.5 rounded-md font-mono text-[11px] border ${
                                 lp.showPlaceholders
-                                  ? "bg-sky-500/10 text-sky-400 border border-sky-500/20"
-                                  : "bg-slate-800 text-slate-400"
+                                  ? "bg-blue-50 text-blue-700 border-blue-200"
+                                  : "bg-slate-100 text-slate-600 border-slate-200"
                               }`}
                             >
                               {lp.showPlaceholders ? "Active" : "Off"}
@@ -1044,9 +1044,9 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                           </td>
 
                           {/* Last Updated */}
-                          <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-400">
+                          <td className="px-4 py-3.5 whitespace-nowrap text-xs text-slate-500">
                             <div className="inline-flex items-center gap-1.5">
-                              <Calendar className="w-3.5 h-3.5 text-slate-500" />
+                              <Calendar className="w-3.5 h-3.5 text-slate-400" />
                               {new Date(lp.updatedAt).toLocaleDateString("en-US", {
                                 year: "numeric",
                                 month: "short",
@@ -1056,20 +1056,20 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                           </td>
 
                           {/* Actions */}
-                          <td className="px-6 py-4 whitespace-nowrap text-right">
+                          <td className="px-4 py-3.5 whitespace-nowrap text-right">
                             <div className="inline-flex items-center justify-end gap-2">
                               <a
                                 href={`/lp/${lp.slug}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-colors"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition-colors"
                               >
                                 <ExternalLink className="w-3 h-3" />
                                 <span>Live</span>
                               </a>
                               <Link
                                 href={`/lp-admin/${lp.id}/edit`}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 border border-amber-500/20 transition-colors"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition-colors"
                               >
                                 <Edit className="w-3 h-3" />
                                 <span>Edit</span>

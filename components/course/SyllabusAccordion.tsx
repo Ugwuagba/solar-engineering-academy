@@ -209,7 +209,7 @@ export default function SyllabusAccordion({
           <button
             type="button"
             onClick={() => setShowAllSections(!showAllSections)}
-            className="w-full py-2.5 my-3 border border-slate-300 dark:border-slate-700 font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition text-slate-800 dark:text-slate-200 cursor-pointer flex items-center justify-center gap-2 shadow-2xs"
+            className="w-full py-2.5 my-3 border border-slate-300 font-semibold text-sm hover:bg-slate-50 rounded-xl transition text-slate-800 cursor-pointer flex items-center justify-center gap-2 shadow-2xs"
           >
             <span>
               {showAllSections

@@ -376,36 +376,36 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
       {/* Sticky Top Header */}
-      <header className="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 sm:px-6 py-3.5 shadow-xl">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3.5 shadow-sm">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
               href="/lp-admin"
-              className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 border border-slate-200 transition-colors"
               title="Back to Studio Dashboard"
             >
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base sm:text-lg font-bold text-white truncate max-w-[240px] sm:max-w-md">
+                <h1 className="text-base sm:text-lg font-bold text-slate-900 truncate max-w-[240px] sm:max-w-md">
                   {title || "Untitled Landing Page"}
                 </h1>
                 <span
                   className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
                     isPublished
-                      ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30"
-                      : "bg-amber-500/10 text-amber-400 border border-amber-500/30"
+                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      : "bg-amber-50 text-amber-700 border border-amber-200"
                   }`}
                 >
                   {isPublished ? "Live" : "Draft"}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 flex items-center gap-1 font-mono">
+              <p className="text-xs text-slate-500 flex items-center gap-1 font-mono">
                 subwayschools.com/lp/
-                <span className="text-amber-400 font-bold">{slug}</span>
+                <span className="text-[#2B82C9] font-bold">{slug}</span>
               </p>
             </div>
           </div>
@@ -415,9 +415,9 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
               href={`/lp/${slug}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all hover:border-slate-600 shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition-all hover:border-slate-400 shadow-sm"
             >
-              <Eye className="w-4 h-4 text-sky-400" />
+              <Eye className="w-4 h-4 text-[#2B82C9]" />
               <span>Preview Live</span>
               <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
             </a>
@@ -425,7 +425,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
             <button
               onClick={handleSave}
               disabled={isSaving}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-lg shadow-amber-500/20 transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#2B82C9] hover:bg-[#1e68a6] text-white shadow-sm transition-all disabled:opacity-50"
             >
               {isSaving ? (
                 <>
@@ -448,21 +448,21 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
             <div
               className={`p-2.5 rounded-xl text-xs font-medium flex items-center justify-between ${
                 saveMessage.type === "success"
-                  ? "bg-emerald-950/80 border border-emerald-500/30 text-emerald-300"
-                  : "bg-rose-950/80 border border-rose-500/30 text-rose-300"
+                  ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
+                  : "bg-rose-50 border border-rose-200 text-rose-800"
               }`}
             >
               <div className="flex items-center gap-2">
                 {saveMessage.type === "success" ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 ) : (
-                  <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
                 )}
                 <span>{saveMessage.text}</span>
               </div>
               <button
                 onClick={() => setSaveMessage(null)}
-                className="text-slate-400 hover:text-white text-xs px-2"
+                className="text-slate-500 hover:text-slate-900 text-xs px-2 font-semibold"
               >
                 Dismiss
               </button>
@@ -472,14 +472,14 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
       </header>
 
       {/* Navigation Tabs */}
-      <div className="bg-slate-900 border-b border-slate-800 px-4 sm:px-6">
+      <div className="bg-white border-b border-slate-200 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex space-x-1 sm:space-x-4 overflow-x-auto py-2 scrollbar-none">
           <button
             onClick={() => setActiveTab("settings")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
               activeTab === "settings"
-                ? "bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow-sm"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+                ? "bg-sky-50 text-[#2B82C9] border border-sky-200 shadow-sm"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
             <Settings className="w-4 h-4" />
@@ -490,8 +490,8 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
             onClick={() => setActiveTab("media")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
               activeTab === "media"
-                ? "bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow-sm"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+                ? "bg-sky-50 text-[#2B82C9] border border-sky-200 shadow-sm"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
             <ImageIcon className="w-4 h-4" />
@@ -502,8 +502,8 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
             onClick={() => setActiveTab("copy")}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
               activeTab === "copy"
-                ? "bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow-sm"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
+                ? "bg-sky-50 text-[#2B82C9] border border-sky-200 shadow-sm"
+                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
             }`}
           >
             <FileText className="w-4 h-4" />
@@ -521,15 +521,15 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
           <div className="space-y-6 max-w-4xl">
             {/* Master page notice */}
             {initialPage.slug === "solar" && (
-              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-3">
+                <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                 <div className="text-xs sm:text-sm">
-                  <p className="font-bold text-amber-300">
+                  <p className="font-bold text-amber-900">
                     Master Solar Landing Page Notice
                   </p>
-                  <p className="mt-0.5 text-amber-200/80">
+                  <p className="mt-0.5 text-amber-800">
                     This is the master template page. The URL slug is currently{" "}
-                    <code className="bg-amber-950/80 px-1.5 py-0.5 rounded text-amber-300 font-mono">
+                    <code className="bg-amber-100 px-1.5 py-0.5 rounded text-amber-900 border border-amber-200 font-mono">
                       solar
                     </code>
                     . To maintain existing ad links, avoid changing this slug
@@ -540,16 +540,16 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
             )}
 
             {/* General Settings Card */}
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
-              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                <Settings className="w-5 h-5 text-amber-400" />
+            <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                <Settings className="w-5 h-5 text-[#2B82C9]" />
                 <span>General Funnel & Identity</span>
               </h2>
 
               <div className="space-y-4">
                 {/* Title */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Internal Page Title
                   </label>
                   <input
@@ -557,7 +557,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g. Solar Webinar (Master)"
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none transition-colors"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none transition-colors"
                   />
                   <p className="text-xs text-slate-500 mt-1">
                     Used internally on the dashboard to identify this specific
@@ -567,11 +567,11 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
                 {/* Locked URL Slug */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Live URL Slug
                   </label>
-                  <div className="flex items-center rounded-xl bg-slate-950 border border-slate-800 focus-within:border-amber-500 overflow-hidden">
-                    <span className="bg-slate-900 text-slate-400 text-xs sm:text-sm font-mono px-3.5 py-2.5 border-r border-slate-800 select-none">
+                  <div className="flex items-center rounded-xl bg-white border border-slate-300 focus-within:border-[#2B82C9] overflow-hidden">
+                    <span className="bg-slate-100 text-slate-500 text-xs sm:text-sm font-mono px-3.5 py-2.5 border-r border-slate-200 select-none">
                       subwayschools.com/lp/
                     </span>
                     <input
@@ -579,12 +579,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                       value={slug}
                       onChange={(e) => handleSlugChange(e.target.value)}
                       placeholder="e.g. solar-webinar-01"
-                      className="flex-1 bg-transparent px-3.5 py-2.5 text-sm text-amber-400 font-mono placeholder-slate-600 focus:outline-none"
+                      className="flex-1 bg-transparent px-3.5 py-2.5 text-sm text-[#2B82C9] font-semibold font-mono placeholder-slate-400 focus:outline-none"
                     />
                   </div>
                   <p className="text-xs text-slate-500 mt-1">
                     Live URL:{" "}
-                    <span className="font-mono text-slate-400">
+                    <span className="font-mono text-slate-600">
                       https://subwayschools.com/lp/{slug || "..."}
                     </span>
                   </p>
@@ -592,7 +592,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
                 {/* WhatsApp Group Link */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     WhatsApp Group Invite Link
                   </label>
                   <input
@@ -600,7 +600,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                     value={whatsappUrl}
                     onChange={(e) => setWhatsappUrl(e.target.value)}
                     placeholder="https://chat.whatsapp.com/..."
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none font-mono transition-colors"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none font-mono transition-colors"
                   />
                   <p className="text-xs text-slate-500 mt-1">
                     Every &quot;JOIN THE FREE WEBINAR&quot; CTA button across
@@ -611,7 +611,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
                 {/* Meta Pixel ID */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Meta Pixel ID (Optional)
                   </label>
                   <input
@@ -619,7 +619,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                     value={metaPixelId}
                     onChange={(e) => setMetaPixelId(e.target.value)}
                     placeholder="e.g. 84920491823901"
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none font-mono transition-colors"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none font-mono transition-colors"
                   />
                   <p className="text-xs text-slate-500 mt-1">
                     Allows running individual Facebook/Instagram conversion
@@ -630,20 +630,20 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
             </div>
 
             {/* Visibility & Behavior Card */}
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
-              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                <Eye className="w-5 h-5 text-sky-400" />
+            <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                <Eye className="w-5 h-5 text-[#2B82C9]" />
                 <span>Page Visibility & Media Placeholders</span>
               </h2>
 
               <div className="space-y-5">
                 {/* Publish Toggle */}
-                <div className="flex items-start justify-between gap-4 p-4 rounded-2xl bg-slate-950 border border-slate-800">
+                <div className="flex items-start justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
                   <div>
-                    <p className="text-sm font-bold text-white">
+                    <p className="text-sm font-bold text-slate-900">
                       Publish Landing Page Live
                     </p>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-500 mt-0.5">
                       When published, anyone with the link can view the page.
                       When draft, only admins and editors can access it.
                     </p>
@@ -652,11 +652,11 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                     type="button"
                     onClick={() => setIsPublished(!isPublished)}
                     className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                      isPublished ? "bg-emerald-500" : "bg-slate-700"
+                      isPublished ? "bg-emerald-500" : "bg-slate-300"
                     }`}
                   >
                     <span
-                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
                         isPublished ? "translate-x-5" : "translate-x-0"
                       }`}
                     />
@@ -664,16 +664,16 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                 </div>
 
                 {/* Auto-Reflow Layout Information */}
-                <div className="flex items-start justify-between gap-4 p-4 rounded-2xl bg-slate-950 border border-slate-800">
+                <div className="flex items-start justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
                   <div>
-                    <p className="text-sm font-bold text-white">
+                    <p className="text-sm font-bold text-slate-900">
                       Automatic Layout Reflow
                     </p>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-500 mt-0.5">
                       When empty or toggled OFF in the Media tab, media slots automatically collapse and the page layout reflows seamlessly without any placeholder boxes or empty gaps.
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
                     Auto-Reflow Active
                   </span>
                 </div>
@@ -688,13 +688,13 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
         {activeTab === "media" && (
           <div className="space-y-8 max-w-5xl">
             {/* Helper Note */}
-            <div className="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-sky-200 text-xs sm:text-sm flex items-start gap-3">
-              <Info className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
+            <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 text-xs sm:text-sm flex items-start gap-3">
+              <Info className="w-5 h-5 text-[#2B82C9] shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-white">
+                <p className="font-semibold text-slate-900">
                   Adaptive Layout Reflow
                 </p>
-                <p className="text-slate-300 mt-0.5">
+                <p className="text-slate-600 mt-0.5">
                   Empty or turned-off media slots are automatically hidden on the live page, and the layout adjusts cleanly.
                 </p>
               </div>
@@ -702,19 +702,19 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
             {/* Video Manager Card */}
             <div
-              className={`bg-slate-900 border rounded-3xl p-6 sm:p-8 space-y-6 transition-all ${
+              className={`bg-white border rounded-3xl p-6 sm:p-8 space-y-6 transition-all shadow-sm ${
                 media.showVideo === false
-                  ? "border-slate-800/80 opacity-75"
-                  : "border-slate-800"
+                  ? "border-slate-200 opacity-75"
+                  : "border-slate-200"
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                    <Video className="w-5 h-5 text-amber-400" />
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <Video className="w-5 h-5 text-[#2B82C9]" />
                     <span>Hosted Video Embed Player</span>
                   </h2>
-                  <span className="text-xs text-slate-400 font-mono hidden sm:inline">
+                  <span className="text-xs text-slate-500 font-mono hidden sm:inline">
                     YouTube / Vimeo / MP4
                   </span>
                 </div>
@@ -722,12 +722,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                 {/* Per-Slot Video Toggle */}
                 <div className="flex items-center gap-3">
                   {media.showVideo === false && (
-                    <span className="text-[10px] font-semibold text-amber-400/90 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+                    <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
                       Hidden on live page
                     </span>
                   )}
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-slate-300 font-medium">
+                    <span className="text-xs text-slate-600 font-medium">
                       Show on live page
                     </span>
                     <button
@@ -739,7 +739,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         }))
                       }
                       className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                        media.showVideo !== false ? "bg-emerald-500" : "bg-slate-700"
+                        media.showVideo !== false ? "bg-emerald-500" : "bg-slate-300"
                       }`}
                       title={
                         media.showVideo !== false
@@ -748,7 +748,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                       }
                     >
                       <span
-                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
                           media.showVideo !== false ? "translate-x-4" : "translate-x-0"
                         }`}
                       />
@@ -760,7 +760,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                       Video Embed URL
                     </label>
                     <input
@@ -774,7 +774,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         }))
                       }
                       placeholder="e.g. https://www.youtube.com/watch?v=..."
-                      className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none font-mono transition-colors"
+                      className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none font-mono transition-colors"
                     />
                     <p className="text-xs text-slate-500 mt-1">
                       Supports standard YouTube watch links, youtu.be shortlinks,
@@ -783,7 +783,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                       Video Title / Label
                     </label>
                     <input
@@ -796,7 +796,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         }))
                       }
                       placeholder="e.g. Solar Engineering Webinar Intro"
-                      className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none transition-colors"
+                      className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none transition-colors"
                     />
                   </div>
 
@@ -810,7 +810,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           videoTitle: "",
                         }))
                       }
-                      className="inline-flex items-center gap-1.5 text-xs text-rose-400 hover:text-rose-300 transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Remove Video Embed</span>
@@ -820,7 +820,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
                 {/* Video Preview Box */}
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Live Video Player Preview
                   </label>
                   {media.videoEmbedUrl ? (
@@ -830,12 +830,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                       className="shadow-md"
                     />
                   ) : (
-                    <div className="w-full aspect-video rounded-2xl border-2 border-dashed border-slate-800 bg-slate-950/60 flex flex-col items-center justify-center p-6 text-center text-slate-500">
-                      <Video className="w-8 h-8 text-slate-600 mb-2" />
-                      <p className="text-xs font-medium">
+                    <div className="w-full aspect-video rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center p-6 text-center text-slate-500">
+                      <Video className="w-8 h-8 text-slate-400 mb-2" />
+                      <p className="text-xs font-medium text-slate-600">
                         No video configured yet.
                       </p>
-                      <p className="text-[11px] text-slate-600 mt-0.5">
+                      <p className="text-[11px] text-slate-500 mt-0.5">
                         Paste a YouTube, Vimeo, or MP4 URL on the left to see the
                         live embed player.
                       </p>
@@ -849,11 +849,11 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                    <ImageIcon className="w-5 h-5 text-sky-400" />
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <ImageIcon className="w-5 h-5 text-[#2B82C9]" />
                     <span>Image Asset Manager (4 Configurable Slots)</span>
                   </h2>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Maximum file size is strictly 500 KB per image. Empty or disabled slots auto-hide cleanly on live pages.
                   </p>
                 </div>
@@ -975,7 +975,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
         {activeTab === "copy" && (
           <div className="space-y-6 max-w-5xl">
             {/* Copy Sub-Navigation */}
-            <div className="flex space-x-1 sm:space-x-2 overflow-x-auto pb-2 border-b border-slate-800 scrollbar-none">
+            <div className="flex space-x-1 sm:space-x-2 overflow-x-auto pb-2 border-b border-slate-200 scrollbar-none">
               {(
                 [
                   { id: "hero", label: "Hero Header" },
@@ -991,8 +991,8 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                   onClick={() => setActiveCopySection(sec.id)}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
                     activeCopySection === sec.id
-                      ? "bg-slate-800 text-amber-400 border border-slate-700"
-                      : "text-slate-400 hover:text-slate-200"
+                      ? "bg-sky-50 text-[#2B82C9] border border-sky-200 shadow-sm"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                   }`}
                 >
                   {sec.label}
@@ -1002,13 +1002,13 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
             {/* Sub-Section 1: Hero */}
             {activeCopySection === "hero" && (
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5">
-                <h3 className="text-base font-bold text-white">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-5 shadow-sm">
+                <h3 className="text-base font-bold text-slate-900">
                   Hero Section Copy
                 </h3>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Eyebrow / Organization Tag
                   </label>
                   <input
@@ -1020,12 +1020,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         hero: { ...prev.hero, eyebrow: e.target.value },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Pill Badge Text
                   </label>
                   <input
@@ -1037,12 +1037,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         hero: { ...prev.hero, badge: e.target.value },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Main Headline
                   </label>
                   <textarea
@@ -1054,12 +1054,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         hero: { ...prev.hero, headline: e.target.value },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl p-4 text-sm text-white focus:outline-none leading-relaxed"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl p-4 text-sm text-slate-900 focus:outline-none leading-relaxed"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Subheadline
                   </label>
                   <textarea
@@ -1071,13 +1071,13 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         hero: { ...prev.hero, subheadline: e.target.value },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl p-4 text-sm text-white focus:outline-none leading-relaxed"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl p-4 text-sm text-slate-900 focus:outline-none leading-relaxed"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                       CTA Button Label
                     </label>
                     <input
@@ -1089,11 +1089,11 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           hero: { ...prev.hero, ctaText: e.target.value },
                         }))
                       }
-                      className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
+                      className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                       Urgency Caption
                     </label>
                     <input
@@ -1105,7 +1105,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           hero: { ...prev.hero, urgencyText: e.target.value },
                         }))
                       }
-                      className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
+                      className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1114,13 +1114,13 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
             {/* Sub-Section 2: Opportunity */}
             {activeCopySection === "opportunity" && (
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5">
-                <h3 className="text-base font-bold text-white">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-5 shadow-sm">
+                <h3 className="text-base font-bold text-slate-900">
                   Section 2: The Opportunity Copy
                 </h3>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Intro Paragraph 1
                   </label>
                   <textarea
@@ -1135,12 +1135,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl p-3 text-sm text-slate-900 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Intro Paragraph 2
                   </label>
                   <textarea
@@ -1155,12 +1155,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl p-3 text-sm text-slate-900 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Sub-Lead (&quot;Think about it:&quot;)
                   </label>
                   <input
@@ -1175,14 +1175,14 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-sm text-white focus:outline-none"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2 text-sm text-slate-900 focus:outline-none"
                   />
                 </div>
 
                 {/* 5 Checklist Items */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
                       Opportunity Checklist Bullets ({content.opportunity.checklist.length})
                     </label>
                     <button
@@ -1199,7 +1199,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           },
                         }))
                       }
-                      className="inline-flex items-center gap-1 text-xs text-amber-400 hover:text-amber-300"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#2B82C9] hover:text-[#1e68a6]"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Bullet</span>
@@ -1208,7 +1208,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
                   {content.opportunity.checklist.map((bullet, idx) => (
                     <div key={idx} className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-amber-400 w-5">
+                      <span className="text-xs font-bold text-[#2B82C9] w-5">
                         {idx + 1}.
                       </span>
                       <input
@@ -1225,7 +1225,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                             },
                           }));
                         }}
-                        className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none"
+                        className="flex-1 bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none"
                       />
                       <button
                         type="button"
@@ -1241,7 +1241,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                             },
                           }));
                         }}
-                        className="p-2 text-slate-500 hover:text-rose-400"
+                        className="p-2 text-slate-400 hover:text-rose-600"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1250,7 +1250,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Follow-Up Paragraph 1
                   </label>
                   <textarea
@@ -1265,12 +1265,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl p-3 text-sm text-slate-900 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Follow-Up Paragraph 2
                   </label>
                   <textarea
@@ -1285,12 +1285,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl p-3 text-sm text-slate-900 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Follow-Up Paragraph 3
                   </label>
                   <textarea
@@ -1305,12 +1305,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl p-3 text-sm text-slate-900 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Bold Callout Box Text
                   </label>
                   <textarea
@@ -1325,7 +1325,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none leading-relaxed"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl p-3 text-sm text-slate-900 focus:outline-none leading-relaxed"
                   />
                 </div>
               </div>
@@ -1333,13 +1333,13 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
             {/* Sub-Section 3: Clarity */}
             {activeCopySection === "clarity" && (
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5">
-                <h3 className="text-base font-bold text-white">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-5 shadow-sm">
+                <h3 className="text-base font-bold text-slate-900">
                   Section 3: Clarity & Questions Copy
                 </h3>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Headline
                   </label>
                   <textarea
@@ -1351,13 +1351,13 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         clarity: { ...prev.clarity, headline: e.target.value },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl p-3 text-sm text-slate-900 focus:outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                       Lead Paragraph 1
                     </label>
                     <textarea
@@ -1369,11 +1369,11 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           clarity: { ...prev.clarity, leadP1: e.target.value },
                         }))
                       }
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none"
+                      className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl p-3 text-sm text-slate-900 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                       Lead Paragraph 2 (&quot;You probably have questions:&quot;)
                     </label>
                     <textarea
@@ -1385,7 +1385,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           clarity: { ...prev.clarity, leadP2: e.target.value },
                         }))
                       }
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none"
+                      className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl p-3 text-sm text-slate-900 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1393,7 +1393,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                 {/* 6 Questions */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
                       Questions ({content.clarity.questions.length})
                     </label>
                     <button
@@ -1410,7 +1410,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           },
                         }))
                       }
-                      className="inline-flex items-center gap-1 text-xs text-amber-400 hover:text-amber-300"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#2B82C9] hover:text-[#1e68a6]"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Question</span>
@@ -1419,7 +1419,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
                   {content.clarity.questions.map((q, idx) => (
                     <div key={idx} className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-amber-400 w-5">
+                      <span className="text-xs font-bold text-[#2B82C9] w-5">
                         {idx + 1}.
                       </span>
                       <input
@@ -1433,7 +1433,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                             clarity: { ...prev.clarity, questions: updated },
                           }));
                         }}
-                        className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none"
+                        className="flex-1 bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none"
                       />
                       <button
                         type="button"
@@ -1446,7 +1446,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                             clarity: { ...prev.clarity, questions: updated },
                           }));
                         }}
-                        className="p-2 text-slate-500 hover:text-rose-400"
+                        className="p-2 text-slate-400 hover:text-rose-600"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1455,7 +1455,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Offer Explanation (Paragraph 2)
                   </label>
                   <textarea
@@ -1467,12 +1467,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         clarity: { ...prev.clarity, offerP2: e.target.value },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl p-3 text-sm text-slate-900 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-rose-400 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-rose-600 mb-1.5">
                     Bold Red Free Highlight
                   </label>
                   <input
@@ -1487,7 +1487,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-rose-500 rounded-xl px-4 py-2.5 text-sm text-rose-300 font-semibold focus:outline-none"
+                    className="w-full bg-rose-50/50 border border-rose-300 focus:border-rose-500 rounded-xl px-4 py-2.5 text-sm text-rose-700 font-semibold focus:outline-none"
                   />
                 </div>
               </div>
@@ -1495,13 +1495,13 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
             {/* Sub-Section 4: Gains */}
             {activeCopySection === "gains" && (
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
-                <h3 className="text-base font-bold text-white">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+                <h3 className="text-base font-bold text-slate-900">
                   Section 4: Webinar Gains Cards & Bottom Banner
                 </h3>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Section Headline
                   </label>
                   <input
@@ -1516,12 +1516,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none"
                   />
                 </div>
 
                 <div className="space-y-4">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
                     Gains Cards ({content.webinarGains.cards.length})
                   </label>
 
@@ -1529,15 +1529,15 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                     {content.webinarGains.cards.map((card, idx) => (
                       <div
                         key={idx}
-                        className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2.5"
+                        className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold text-amber-400">
+                          <span className="text-xs font-bold text-[#2B82C9]">
                             Card {card.num || `0${idx + 1}`}
                           </span>
                         </div>
                         <div>
-                          <label className="block text-[11px] text-slate-400 mb-1">
+                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                             Card Title
                           </label>
                           <input
@@ -1557,11 +1557,11 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                                 },
                               }));
                             }}
-                            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none"
+                            className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-lg px-3 py-1.5 text-xs text-slate-900 focus:outline-none"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] text-slate-400 mb-1">
+                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                             Description
                           </label>
                           <textarea
@@ -1581,7 +1581,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                                 },
                               }));
                             }}
-                            className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-slate-300 focus:outline-none leading-relaxed"
+                            className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-lg p-2.5 text-xs text-slate-700 focus:outline-none leading-relaxed"
                           />
                         </div>
                       </div>
@@ -1590,12 +1590,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                 </div>
 
                 {/* Bottom Banner */}
-                <div className="border-t border-slate-800 pt-5 space-y-4">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                <div className="border-t border-slate-200 pt-5 space-y-4">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#2B82C9]">
                     Webinar Bottom Banner
                   </h4>
                   <div>
-                    <label className="block text-xs text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
                       Banner Heading
                     </label>
                     <input
@@ -1610,11 +1610,11 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           },
                         }))
                       }
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-sm text-white focus:outline-none"
+                      className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2 text-sm text-slate-900 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-300 mb-1">
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
                       Banner Subheading
                     </label>
                     <textarea
@@ -1629,7 +1629,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           },
                         }))
                       }
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none"
+                      className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl p-3 text-sm text-slate-900 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1638,14 +1638,14 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
             {/* Sub-Section 5: About & Vision */}
             {activeCopySection === "about" && (
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
-                <h3 className="text-base font-bold text-white">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+                <h3 className="text-base font-bold text-slate-900">
                   Section 5: About Subway Schools & Vision Copy
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                       Eyebrow
                     </label>
                     <input
@@ -1657,11 +1657,11 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           about: { ...prev.about, eyebrow: e.target.value },
                         }))
                       }
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none"
+                      className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                       Headline
                     </label>
                     <input
@@ -1673,11 +1673,11 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           about: { ...prev.about, headline: e.target.value },
                         }))
                       }
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none"
+                      className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                       Subheadline
                     </label>
                     <input
@@ -1689,7 +1689,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           about: { ...prev.about, subheadline: e.target.value },
                         }))
                       }
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none"
+                      className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1697,7 +1697,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                 {/* 13 Paragraphs */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
                       Vision Story Paragraphs ({content.about.paragraphs.length})
                     </label>
                     <button
@@ -1714,7 +1714,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           },
                         }))
                       }
-                      className="inline-flex items-center gap-1 text-xs text-amber-400 hover:text-amber-300"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#2B82C9] hover:text-[#1e68a6]"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Paragraph</span>
@@ -1738,7 +1738,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                               about: { ...prev.about, paragraphs: updated },
                             }));
                           }}
-                          className="flex-1 bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-200 focus:outline-none leading-relaxed"
+                          className="flex-1 bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl p-2.5 text-xs text-slate-800 focus:outline-none leading-relaxed"
                         />
                         <button
                           type="button"
@@ -1751,7 +1751,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                               about: { ...prev.about, paragraphs: updated },
                             }));
                           }}
-                          className="p-2 text-slate-500 hover:text-rose-400 pt-2.5"
+                          className="p-2 text-slate-400 hover:text-rose-600 pt-2.5"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1760,9 +1760,9 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-slate-800 pt-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-slate-200 pt-5">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                       Signature Brand Name
                     </label>
                     <input
@@ -1777,11 +1777,11 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           },
                         }))
                       }
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-sm text-white focus:outline-none"
+                      className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2 text-sm text-slate-900 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                       Signature Motto
                     </label>
                     <input
@@ -1796,7 +1796,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                           },
                         }))
                       }
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-sm text-white focus:outline-none italic"
+                      className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2 text-sm text-slate-900 focus:outline-none italic"
                     />
                   </div>
                 </div>
@@ -1805,13 +1805,13 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
 
             {/* Sub-Section 6: Footer */}
             {activeCopySection === "footer" && (
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5">
-                <h3 className="text-base font-bold text-white">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-5 shadow-sm">
+                <h3 className="text-base font-bold text-slate-900">
                   Footer Section Copy
                 </h3>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Brand & Registration Line
                   </label>
                   <input
@@ -1823,12 +1823,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         footer: { ...prev.footer, brandLine: e.target.value },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Motto Line
                   </label>
                   <input
@@ -1840,12 +1840,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         footer: { ...prev.footer, motto: e.target.value },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none italic"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none italic"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Copyright Notice
                   </label>
                   <input
@@ -1857,7 +1857,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
                         footer: { ...prev.footer, copyright: e.target.value },
                       }))
                     }
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
+                    className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1904,34 +1904,34 @@ function ImageSlotCard({
 }: ImageSlotCardProps) {
   return (
     <div
-      className={`bg-slate-900 border rounded-3xl p-5 space-y-4 flex flex-col justify-between transition-all ${
-        !isEnabled ? "border-slate-800/80 opacity-75" : "border-slate-800"
+      className={`bg-white border rounded-3xl p-5 space-y-4 flex flex-col justify-between transition-all shadow-sm ${
+        !isEnabled ? "border-slate-200 opacity-75" : "border-slate-200"
       }`}
     >
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-xs sm:text-sm font-bold text-white truncate">
+          <h3 className="text-xs sm:text-sm font-bold text-slate-900 truncate">
             {title}
           </h3>
           <div className="flex items-center gap-2">
             {!isEnabled && (
-              <span className="text-[10px] font-semibold text-amber-400/90 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+              <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
                 Hidden on live page
               </span>
             )}
-            <span className="text-[11px] text-slate-400 hidden sm:inline">
+            <span className="text-[11px] text-slate-500 hidden sm:inline">
               Show on live page
             </span>
             <button
               type="button"
               onClick={() => onToggleEnabled(!isEnabled)}
               className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                isEnabled ? "bg-emerald-500" : "bg-slate-700"
+                isEnabled ? "bg-emerald-500" : "bg-slate-300"
               }`}
               title={isEnabled ? "Hide on live page" : "Show on live page"}
             >
               <span
-                className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
                   isEnabled ? "translate-x-4" : "translate-x-0"
                 }`}
               />
@@ -1940,7 +1940,7 @@ function ImageSlotCard({
         </div>
 
         {/* Preview Container */}
-        <div className="relative w-full aspect-video rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center">
+        <div className="relative w-full aspect-video rounded-2xl bg-slate-50 border border-slate-200 overflow-hidden flex items-center justify-center">
           {currentUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -1949,17 +1949,17 @@ function ImageSlotCard({
               className="w-full h-full object-cover"
             />
           ) : (
-            <div className="flex flex-col items-center justify-center text-slate-600 p-4 text-center">
-              <ImageIcon className="w-8 h-8 mb-1.5 opacity-50" />
-              <p className="text-xs font-medium">Slot is Empty</p>
-              <p className="text-[10px] text-slate-600 mt-0.5">
+            <div className="flex flex-col items-center justify-center text-slate-400 p-4 text-center">
+              <ImageIcon className="w-8 h-8 mb-1.5 opacity-60" />
+              <p className="text-xs font-medium text-slate-600">Slot is Empty</p>
+              <p className="text-[10px] text-slate-500 mt-0.5">
                 Automatically hidden on live page with adaptive layout reflow.
               </p>
             </div>
           )}
 
           {isUploading && (
-            <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center text-amber-400 gap-2">
+            <div className="absolute inset-0 bg-white/85 backdrop-blur-sm flex flex-col items-center justify-center text-[#2B82C9] gap-2">
               <Loader2 className="w-6 h-6 animate-spin" />
               <span className="text-xs font-semibold">Uploading (&le;500KB)...</span>
             </div>
@@ -1968,7 +1968,7 @@ function ImageSlotCard({
 
         {/* Manual URL input */}
         <div>
-          <label className="block text-[11px] font-medium text-slate-400 mb-1">
+          <label className="block text-[11px] font-medium text-slate-600 mb-1">
             Image URL / Path
           </label>
           <input
@@ -1976,14 +1976,14 @@ function ImageSlotCard({
             value={currentUrl || ""}
             onChange={(e) => onUrlChange(e.target.value)}
             placeholder="/images/... or https://..."
-            className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl px-3 py-1.5 text-xs text-slate-200 placeholder-slate-600 focus:outline-none font-mono"
+            className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none font-mono"
           />
         </div>
 
         {/* Optional caption if slot supports it */}
         {captionKey && onCaptionChange && (
           <div>
-            <label className="block text-[11px] font-medium text-slate-400 mb-1">
+            <label className="block text-[11px] font-medium text-slate-600 mb-1">
               Image Caption / Subtext
             </label>
             <input
@@ -1991,14 +1991,14 @@ function ImageSlotCard({
               value={caption || ""}
               onChange={(e) => onCaptionChange(e.target.value)}
               placeholder="e.g. Field Engineers in action"
-              className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl px-3 py-1.5 text-xs text-slate-200 placeholder-slate-600 focus:outline-none"
+              className="w-full bg-white border border-slate-300 focus:border-[#2B82C9] rounded-xl px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none"
             />
           </div>
         )}
       </div>
 
       {/* Buttons */}
-      <div className="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+      <div className="flex items-center gap-2 pt-2 border-t border-slate-200">
         <input
           type="file"
           ref={fileInputRef}
@@ -2011,7 +2011,7 @@ function ImageSlotCard({
           type="button"
           disabled={isUploading}
           onClick={() => fileInputRef.current?.click()}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors disabled:opacity-50"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#2B82C9] hover:bg-[#1e68a6] text-white transition-colors disabled:opacity-50"
         >
           <Upload className="w-3.5 h-3.5" />
           <span>Upload Image</span>
@@ -2021,7 +2021,7 @@ function ImageSlotCard({
           <button
             type="button"
             onClick={onClear}
-            className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-rose-400 transition-colors"
+            className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 transition-colors"
             title="Clear image to show placeholder"
           >
             <Trash2 className="w-3.5 h-3.5" />

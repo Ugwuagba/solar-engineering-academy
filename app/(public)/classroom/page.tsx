@@ -145,33 +145,33 @@ export default async function ClassroomDashboardPage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50/60 pb-20">
+    <div className="min-h-screen bg-slate-50 pb-20">
       {needsWhatsAppCapture && <WhatsAppCaptureModal />}
       {/* 1. Classroom Top Banner */}
-      <div className="bg-slate-900 border-b border-slate-800 text-white py-10 lg:py-14">
+      <div className="bg-white border-b border-slate-200 text-slate-900 py-10 lg:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-sky-300 text-xs font-mono font-bold uppercase tracking-wider">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-[#2B82C9] text-xs font-mono font-bold uppercase tracking-wider">
                 <GraduationCap className="w-3.5 h-3.5" />
                 <span>STUDENT LEARNING DASHBOARD</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-slate-900">
                 My Classroom
               </h1>
-              <p className="text-slate-300 text-sm max-w-xl font-normal leading-relaxed">
-                Welcome back, <strong className="text-white">{session.user.name || session.user.email}</strong>. Continue where you left off in your technical solar masterclass.
+              <p className="text-slate-600 text-sm max-w-xl font-normal leading-relaxed">
+                Welcome back, <strong className="text-slate-900">{session.user.name || session.user.email}</strong>. Continue where you left off in your technical solar masterclass.
               </p>
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
-              <div className="bg-slate-800/80 border border-slate-700 rounded-xl px-4 py-3 text-center">
-                <span className="text-xs font-mono uppercase text-slate-400 block">Enrolled Tracks</span>
-                <span className="text-xl font-bold font-mono text-sky-400">{enrolledCourses.length}</span>
+              <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center">
+                <span className="text-xs font-mono uppercase text-slate-500 block">Enrolled Tracks</span>
+                <span className="text-xl font-bold font-mono text-[#2B82C9]">{enrolledCourses.length}</span>
               </div>
               <Link
                 href="/courses"
-                className="px-4 py-3 rounded-xl bg-[#2B82C9] hover:bg-[#226ba8] active:scale-[0.98] text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-md transition-all cursor-pointer"
+                className="px-4 py-3 rounded-xl bg-[#2B82C9] hover:bg-[#1e68a6] active:scale-[0.98] text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition-all cursor-pointer"
               >
                 <BookOpen className="w-4 h-4" />
                 <span>Explore Catalog</span>
@@ -182,7 +182,7 @@ export default async function ClassroomDashboardPage() {
       </div>
 
       {/* 2. Main Content Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
         {enrolledCourses.length > 0 ? (
           /* Enrolled Courses Grid (Udemy Style) */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 pt-4">

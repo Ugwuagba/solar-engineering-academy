@@ -57,13 +57,13 @@ function LPAdminLoginForm() {
   };
 
   return (
-    <div className="w-full max-w-md bg-[#0b1528] border border-slate-800 rounded-3xl p-8 sm:p-10 shadow-2xl relative overflow-hidden">
+    <div className="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-8 sm:p-10 shadow-xl relative overflow-hidden">
       {/* Decorative top accent */}
-      <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-500 via-emerald-500 to-sky-500" />
+      <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#2B82C9] via-sky-500 to-amber-500" />
 
       {/* Brand Header */}
       <div className="text-center space-y-3 mb-8">
-        <div className="inline-flex p-2 bg-white rounded-2xl border border-slate-700 shadow-md">
+        <div className="inline-flex p-2 bg-white rounded-2xl border border-slate-200 shadow-sm">
           <Image
             src="/images/subway-logo.png"
             alt="Subway Schools Logo"
@@ -74,14 +74,14 @@ function LPAdminLoginForm() {
           />
         </div>
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-50 text-amber-800 border border-amber-200">
             <ShieldCheck className="w-3.5 h-3.5" />
             LANDING PAGE STUDIO
           </div>
-          <h1 className="text-2xl font-black text-white tracking-tight">
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
             Subway Schools
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             Sign in with authorized editor credentials to manage live campaign funnels.
           </p>
         </div>
@@ -89,7 +89,7 @@ function LPAdminLoginForm() {
 
       {/* Error Alert */}
       {displayError && (
-        <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-start gap-3">
+        <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-3">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{displayError}</span>
         </div>
@@ -98,35 +98,35 @@ function LPAdminLoginForm() {
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5 text-left">
-          <label className="text-xs font-semibold text-slate-300">
+          <label className="text-xs font-semibold text-slate-700">
             Staff Email Address
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="editor@subwayschools.com"
-              className="w-full pl-10 pr-4 py-3 bg-[#070e1b] border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition"
+              className="w-full pl-10 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
             />
           </div>
         </div>
 
         <div className="space-y-1.5 text-left">
-          <label className="text-xs font-semibold text-slate-300">
+          <label className="text-xs font-semibold text-slate-700">
             Password
           </label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="w-full pl-10 pr-4 py-3 bg-[#070e1b] border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition"
+              className="w-full pl-10 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
             />
           </div>
         </div>
@@ -134,7 +134,7 @@ function LPAdminLoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full mt-2 py-3.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 active:scale-[0.99] transition disabled:opacity-50"
+          className="w-full mt-2 py-3.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-white flex items-center justify-center gap-2 shadow-md shadow-amber-500/20 active:scale-[0.99] transition disabled:opacity-50"
         >
           {loading ? (
             <>
@@ -151,11 +151,11 @@ function LPAdminLoginForm() {
       </form>
 
       {/* Footer info */}
-      <div className="mt-8 pt-6 border-t border-slate-800/80 text-center text-xs text-slate-500 space-y-2">
+      <div className="mt-8 pt-6 border-t border-slate-200 text-center text-xs text-slate-500 space-y-2">
         <p>Protected by Subway Schools RBAC Security Protocol.</p>
         <Link
           href="/login"
-          className="text-slate-400 hover:text-white transition text-[11px] underline"
+          className="text-slate-600 hover:text-slate-900 transition text-[11px] underline"
         >
           Return to General Portal Sign In
         </Link>
@@ -166,8 +166,8 @@ function LPAdminLoginForm() {
 
 export default function LPAdminLoginPage() {
   return (
-    <div className="min-h-screen bg-[#070e1b] flex items-center justify-center p-4">
-      <Suspense fallback={<div className="text-slate-400 text-sm">Loading studio login...</div>}>
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <Suspense fallback={<div className="text-slate-500 text-sm">Loading studio login...</div>}>
         <LPAdminLoginForm />
       </Suspense>
     </div>

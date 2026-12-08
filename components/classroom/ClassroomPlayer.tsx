@@ -575,17 +575,17 @@ export default function ClassroomPlayer({
 
               {/* Refined Collapsible Field Attachment Requirement Notice */}
               {course.fieldAttachment && (
-                <div className="rounded-xl border border-amber-200/80 bg-amber-50/60 dark:bg-amber-950/20 dark:border-amber-800/40 p-3 sm:p-3.5 transition-all text-xs">
+                <div className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-3 sm:p-3.5 transition-all text-xs">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-6 h-6 rounded-md bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-md bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
                         <Briefcase className="w-3.5 h-3.5" />
                       </div>
                       <div className="truncate">
-                        <span className="font-bold text-amber-900 dark:text-amber-200">
+                        <span className="font-bold text-amber-900">
                           Subway Energy Practical Field Attachment Requirement
                         </span>
-                        <span className="hidden sm:inline text-amber-800/80 dark:text-amber-300/80 ml-2">
+                        <span className="hidden sm:inline text-amber-800/80 ml-2">
                           (70%+ quiz score required for 2–4 months placement)
                         </span>
                       </div>
@@ -593,7 +593,7 @@ export default function ClassroomPlayer({
                     <button
                       type="button"
                       onClick={() => setIsAttachmentExpanded((prev) => !prev)}
-                      className="p-1 rounded-md text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors shrink-0 flex items-center gap-1 text-[11px] font-medium cursor-pointer"
+                      className="p-1 rounded-md text-amber-700 hover:bg-amber-100 transition-colors shrink-0 flex items-center gap-1 text-[11px] font-medium cursor-pointer"
                     >
                       <span>{isAttachmentExpanded ? "Hide Details" : "View Details"}</span>
                       {isAttachmentExpanded ? (
@@ -604,7 +604,7 @@ export default function ClassroomPlayer({
                     </button>
                   </div>
                   {isAttachmentExpanded && (
-                    <div className="mt-2.5 pt-2.5 border-t border-amber-200/60 dark:border-amber-800/40 text-amber-800 dark:text-amber-300/90 leading-relaxed text-xs">
+                    <div className="mt-2.5 pt-2.5 border-t border-amber-200/60 text-amber-800 leading-relaxed text-xs">
                       Remember: to qualify for the 2–4 months partner field attachment at Subway Energy partner installation sites, complete all module quizzes with an assessment score of 70% or higher.
                     </div>
                   )}
@@ -754,9 +754,9 @@ export default function ClassroomPlayer({
         </main>
 
         {/* Right Column (Course Curriculum & Modules) */}
-        <aside className="w-full lg:col-span-4 overflow-visible lg:h-full lg:overflow-y-auto border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 p-4 sm:p-5 custom-scrollbar bg-white shadow-xs">
+        <aside className="w-full lg:col-span-4 overflow-visible lg:h-full lg:overflow-y-auto border-t lg:border-t-0 lg:border-l border-slate-200 p-4 sm:p-5 custom-scrollbar bg-white shadow-xs">
           {/* Pinned Curriculum Header */}
-          <div className="sticky top-0 lg:-top-5 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-3.5 pb-3 bg-white border-b border-slate-200 dark:border-slate-800 z-10 mb-3.5 shadow-2xs">
+          <div className="sticky top-0 lg:-top-5 -mx-4 sm:-mx-5 px-4 sm:px-5 pt-3.5 pb-3 bg-white border-b border-slate-200 z-10 mb-3.5 shadow-2xs">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 font-mono">
@@ -773,7 +773,7 @@ export default function ClassroomPlayer({
           </div>
 
           {/* Persistent Instructor Assistance & Video Access Card in Sidebar */}
-          <div className="p-3.5 sm:p-4 rounded-xl border border-emerald-500/20 bg-emerald-50/50 dark:bg-emerald-950/20 shadow-2xs space-y-2.5 mb-4">
+          <div className="p-3.5 sm:p-4 rounded-xl border border-emerald-500/20 bg-emerald-50/50 shadow-2xs space-y-2.5 mb-4">
             <div className="flex items-start gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-[#25D366] text-white flex items-center justify-center shrink-0 shadow-xs">
                 <WhatsAppIcon className="w-4 h-4 fill-current" />

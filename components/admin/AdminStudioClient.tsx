@@ -323,7 +323,7 @@ export default function AdminStudioClient({ initialCourses, basePath = "/admin" 
                     <button
                       type="button"
                       onClick={() => openDeleteModal(course)}
-                      className="text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg px-3 py-2 text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
+                      className="text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 text-xs font-medium transition flex items-center gap-1.5 cursor-pointer"
                       title={`Delete ${course.title}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />

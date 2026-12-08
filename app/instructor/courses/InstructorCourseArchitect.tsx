@@ -833,26 +833,26 @@ export default function InstructorCourseArchitect({
     : null;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-24 selection:bg-[#2B82C9] selection:text-white">
+    <div className="min-h-screen bg-slate-50 text-slate-900 pb-24 selection:bg-[#2B82C9] selection:text-white">
       {/* Studio Header Bar */}
-      <header className="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-white/10 px-4 sm:px-6 lg:px-8 py-3.5">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3.5 shadow-xs">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Link
               href={basePath}
               prefetch={false}
-              className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 border border-slate-200 transition-colors cursor-pointer"
               title="Return to Instructor Studio"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                <span className="text-[10px] font-mono font-black uppercase px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                   INSTRUCTOR STUDIO
                 </span>
                 <span className="text-xs text-slate-400">/</span>
-                <span className="text-xs text-slate-400 font-mono uppercase">
+                <span className="text-xs text-slate-500 font-mono uppercase">
                   {mode === "edit"
                     ? initialCourse?.status === "PUBLISHED"
                       ? "PUBLISHED PROGRAM (LOCKED)"
@@ -864,7 +864,7 @@ export default function InstructorCourseArchitect({
                     : "NEW PROGRAM ARCHITECT"}
                 </span>
               </div>
-              <h1 className="text-base sm:text-lg font-bold text-white tracking-tight truncate max-w-md sm:max-w-xl">
+              <h1 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate max-w-md sm:max-w-xl">
                 {title || "Untitled Solar Engineering Course"}
               </h1>
             </div>
@@ -873,8 +873,8 @@ export default function InstructorCourseArchitect({
           <div className="flex items-center gap-3">
             {/* Auto-save timestamp indicator */}
             {lastSaved && (
-              <span className="hidden lg:flex items-center gap-1.5 text-xs font-mono text-slate-400 bg-white/5 px-2.5 py-1 rounded-lg border border-white/5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="hidden lg:flex items-center gap-1.5 text-xs font-mono text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                 <span>{lastSaved}</span>
               </span>
             )}
@@ -883,11 +883,11 @@ export default function InstructorCourseArchitect({
             <button
               onClick={() => handleSaveDraft(false)}
               disabled={isSavingDraft || isPublishing}
-              className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-50"
               title="Save changes as a draft without submitting"
             >
               {isSavingDraft ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2B82C9]" />
               ) : (
                 <Save className="w-3.5 h-3.5" />
               )}
@@ -898,11 +898,11 @@ export default function InstructorCourseArchitect({
             <button
               onClick={handleSubmitForApproval}
               disabled={isSavingDraft || isPublishing}
-              className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 text-xs font-bold flex items-center gap-2 shadow-lg shadow-amber-500/20 transition-all cursor-pointer disabled:opacity-50"
+              className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-all cursor-pointer disabled:opacity-50"
               title="Submit completed syllabus to Program Administration for review"
             >
               {isPublishing ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-950" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
               ) : (
                 <Send className="w-3.5 h-3.5" />
               )}
@@ -916,24 +916,24 @@ export default function InstructorCourseArchitect({
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
         {/* Validation Alert */}
         {submissionError && (
-          <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-start gap-3">
-            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-3">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <p className="font-bold text-white">Curriculum Verification Error</p>
+              <p className="font-bold text-rose-900">Curriculum Verification Error</p>
               <p>{submissionError}</p>
             </div>
           </div>
         )}
 
         {/* Tab Navigation Controls */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
-          <div className="flex items-center gap-2 sm:gap-3 bg-slate-900/80 p-1.5 rounded-2xl border border-white/10">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div className="flex items-center gap-2 sm:gap-3 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
             <button
               onClick={() => setActiveTab("metadata")}
               className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
                 activeTab === "metadata"
-                  ? "bg-[#2B82C9] text-white shadow-md"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
+                  ? "bg-[#2B82C9] text-white shadow-sm"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
               }`}
             >
               <BookOpen className="w-4 h-4" />
@@ -944,8 +944,8 @@ export default function InstructorCourseArchitect({
               onClick={() => setActiveTab("curriculum")}
               className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
                 activeTab === "curriculum"
-                  ? "bg-[#2B82C9] text-white shadow-md"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
+                  ? "bg-[#2B82C9] text-white shadow-sm"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
               }`}
             >
               <Layers className="w-4 h-4" />
@@ -956,8 +956,8 @@ export default function InstructorCourseArchitect({
               onClick={() => setActiveTab("review")}
               className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
                 activeTab === "review"
-                  ? "bg-[#2B82C9] text-white shadow-md"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
+                  ? "bg-[#2B82C9] text-white shadow-sm"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
               }`}
             >
               <Eye className="w-4 h-4" />
@@ -965,9 +965,9 @@ export default function InstructorCourseArchitect({
             </button>
           </div>
 
-          <span className="hidden md:inline-flex text-xs font-mono text-slate-400">
-            Total Modules: <strong className="text-white ml-1">{modules.length}</strong> • Lessons:{" "}
-            <strong className="text-white ml-1">
+          <span className="hidden md:inline-flex text-xs font-mono text-slate-500">
+            Total Modules: <strong className="text-slate-900 ml-1">{modules.length}</strong> • Lessons:{" "}
+            <strong className="text-slate-900 ml-1">
               {modules.reduce((sum, m) => sum + m.lessons.length, 0)}
             </strong>
           </span>
@@ -977,17 +977,17 @@ export default function InstructorCourseArchitect({
         {activeTab === "metadata" && (
           <div className="space-y-8 animate-in fade-in duration-200">
             {/* Essential Identifiers */}
-            <div className="bg-slate-900/60 backdrop-blur-md rounded-2xl border border-white/10 p-6 sm:p-8 space-y-6">
-              <div className="border-b border-white/10 pb-4">
-                <h2 className="text-lg font-bold text-white">1.1 Course Identifiers &amp; Positioning</h2>
-                <p className="text-xs text-slate-400 mt-1">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+              <div className="border-b border-slate-200 pb-4">
+                <h2 className="text-lg font-bold text-slate-900">1.1 Course Identifiers &amp; Positioning</h2>
+                <p className="text-xs text-slate-500 mt-1">
                   Define the primary course headline, unique course slug, and accredited code.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="md:col-span-2 space-y-2">
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600">
                     Course Title *
                   </label>
                   <input
@@ -995,16 +995,16 @@ export default function InstructorCourseArchitect({
                     value={title}
                     onChange={(e) => handleTitleChange(e.target.value)}
                     placeholder="e.g. Commercial &amp; Industrial Solar PV Sizing Masterclass"
-                    className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 text-sm sm:text-base font-semibold"
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2B82C9] text-sm sm:text-base font-semibold"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600">
                     Course Slug (URL Route) *
                   </label>
-                  <div className="flex items-center rounded-xl bg-slate-950 border border-white/15 overflow-hidden">
-                    <span className="px-3 text-xs text-slate-500 font-mono bg-slate-900/80 select-none py-3">
+                  <div className="flex items-center rounded-xl bg-white border border-slate-300 focus-within:border-[#2B82C9] overflow-hidden">
+                    <span className="px-3 text-xs text-slate-500 font-mono bg-slate-100 border-r border-slate-200 select-none py-3">
                       /courses/
                     </span>
                     <input
@@ -1015,13 +1015,13 @@ export default function InstructorCourseArchitect({
                         setIsDirty(true);
                       }}
                       placeholder="commercial-industrial-solar"
-                      className="w-full px-3 py-3 bg-transparent text-white font-mono text-xs focus:outline-none"
+                      className="w-full px-3 py-3 bg-transparent text-slate-900 placeholder-slate-400 font-mono text-xs focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600">
                     Course Code (e.g. PVOL101) *
                   </label>
                   <input
@@ -1032,12 +1032,12 @@ export default function InstructorCourseArchitect({
                       setIsDirty(true);
                     }}
                     placeholder="PVOL202"
-                    className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-white/15 text-white font-mono text-xs focus:outline-none focus:border-sky-400"
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 font-mono text-xs focus:outline-none focus:border-[#2B82C9]"
                   />
                 </div>
 
                 <div className="md:col-span-2 space-y-2">
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600">
                     Subtitle / Target Hook
                   </label>
                   <input
@@ -1048,12 +1048,12 @@ export default function InstructorCourseArchitect({
                       setIsDirty(true);
                     }}
                     placeholder="Comprehensive practical commissioning of multi-megawatt string inverters and energy storage systems"
-                    className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 text-xs sm:text-sm"
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2B82C9] text-xs sm:text-sm"
                   />
                 </div>
 
                 <div className="md:col-span-2 space-y-2">
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600">
                     Course Description
                   </label>
                   <textarea
@@ -1064,24 +1064,24 @@ export default function InstructorCourseArchitect({
                       setIsDirty(true);
                     }}
                     placeholder="Detailed syllabus overview and practical engineering capabilities acquired upon graduation..."
-                    className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 text-xs sm:text-sm leading-relaxed"
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2B82C9] text-xs sm:text-sm leading-relaxed"
                   />
                 </div>
               </div>
             </div>
 
             {/* Delivery, Pricing & Accreditation */}
-            <div className="bg-slate-900/60 backdrop-blur-md rounded-2xl border border-white/10 p-6 sm:p-8 space-y-6">
-              <div className="border-b border-white/10 pb-4">
-                <h2 className="text-lg font-bold text-white">1.2 Delivery Parameters, Hours &amp; Tuition (NGN)</h2>
-                <p className="text-xs text-slate-400 mt-1">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+              <div className="border-b border-slate-200 pb-4">
+                <h2 className="text-lg font-bold text-slate-900">1.2 Delivery Parameters, Hours &amp; Tuition (NGN)</h2>
+                <p className="text-xs text-slate-500 mt-1">
                   Configure pacing, contact hours, and accredited tuition fees.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div className="space-y-2">
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600">
                     Curriculum Level
                   </label>
                   <select
@@ -1090,7 +1090,7 @@ export default function InstructorCourseArchitect({
                       setLevel(e.target.value);
                       setIsDirty(true);
                     }}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white text-xs focus:outline-none focus:border-sky-400"
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-xs focus:outline-none focus:border-[#2B82C9]"
                   >
                     <option value="INTRODUCTORY">INTRODUCTORY</option>
                     <option value="INTERMEDIATE">INTERMEDIATE</option>
@@ -1100,7 +1100,7 @@ export default function InstructorCourseArchitect({
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600">
                     Delivery Mode
                   </label>
                   <select
@@ -1109,7 +1109,7 @@ export default function InstructorCourseArchitect({
                       setDeliveryType(e.target.value);
                       setIsDirty(true);
                     }}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white text-xs focus:outline-none focus:border-sky-400"
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-xs focus:outline-none focus:border-[#2B82C9]"
                   >
                     <option value="SELF_PACED">Self-Paced (On-Demand)</option>
                     <option value="COHORT">Scheduled Live Cohort</option>
@@ -1117,7 +1117,7 @@ export default function InstructorCourseArchitect({
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600">
                     Contact Hours
                   </label>
                   <input
@@ -1128,12 +1128,12 @@ export default function InstructorCourseArchitect({
                       setIsDirty(true);
                     }}
                     min={1}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white text-xs font-mono focus:outline-none focus:border-sky-400"
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-xs font-mono focus:outline-none focus:border-[#2B82C9]"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600">
                     Badge Callout
                   </label>
                   <input
@@ -1144,12 +1144,12 @@ export default function InstructorCourseArchitect({
                       setIsDirty(true);
                     }}
                     placeholder="e.g. Industry Accredited"
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white text-xs focus:outline-none focus:border-sky-400"
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-xs focus:outline-none focus:border-[#2B82C9]"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600">
                     Tuition Fee (NGN ₦) *
                   </label>
                   <input
@@ -1161,12 +1161,12 @@ export default function InstructorCourseArchitect({
                     }}
                     min={0}
                     step={1000}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white font-mono text-sm font-bold text-sky-400 focus:outline-none focus:border-sky-400"
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 font-mono text-sm font-bold text-[#2B82C9] focus:outline-none focus:border-[#2B82C9]"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600">
                     Original Strike Price (NGN ₦)
                   </label>
                   <input
@@ -1179,17 +1179,17 @@ export default function InstructorCourseArchitect({
                     min={0}
                     step={1000}
                     placeholder="Optional discount anchor"
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white font-mono text-xs focus:outline-none focus:border-sky-400"
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 font-mono text-xs focus:outline-none focus:border-[#2B82C9]"
                   />
                   {calculatedDiscount !== null && (
-                    <span className="text-[10px] text-emerald-400 font-mono font-bold block">
+                    <span className="text-[10px] text-emerald-600 font-mono font-bold block">
                       Save {calculatedDiscount}%
                     </span>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600">
                     Lead Faculty / Mentor
                   </label>
                   <input
@@ -1199,12 +1199,12 @@ export default function InstructorCourseArchitect({
                       setInstructorName(e.target.value);
                       setIsDirty(true);
                     }}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white text-xs focus:outline-none focus:border-sky-400"
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-xs focus:outline-none focus:border-[#2B82C9]"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-300">
+                  <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-600">
                     Promo Video URL (HLS / MP4)
                   </label>
                   <input
@@ -1215,30 +1215,30 @@ export default function InstructorCourseArchitect({
                       setIsDirty(true);
                     }}
                     placeholder="https://.../preview.mp4"
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white text-xs font-mono focus:outline-none focus:border-sky-400"
+                    className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-xs font-mono focus:outline-none focus:border-[#2B82C9]"
                   />
                 </div>
               </div>
             </div>
 
             {/* Thumbnail Selection & Upload */}
-            <div className="bg-slate-900/60 backdrop-blur-md rounded-2xl border border-white/10 p-6 sm:p-8 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
                 <div>
-                  <h2 className="text-lg font-bold text-white">1.3 Course Media &amp; Thumbnail Art</h2>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <h2 className="text-lg font-bold text-slate-900">1.3 Course Media &amp; Thumbnail Art</h2>
+                  <p className="text-xs text-slate-500 mt-1">
                     Upload an authentic high-resolution field photography asset or choose an official preset.
                   </p>
                 </div>
 
-                <div className="flex items-center p-1 bg-slate-950 rounded-xl border border-white/10 max-w-fit">
+                <div className="flex items-center p-1 bg-slate-100 rounded-xl border border-slate-200 max-w-fit">
                   <button
                     type="button"
                     onClick={() => setThumbnailSourceTab("upload")}
                     className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
                       thumbnailSourceTab === "upload"
-                        ? "bg-[#2B82C9] text-white"
-                        : "text-slate-400 hover:text-white"
+                        ? "bg-[#2B82C9] text-white shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     <Upload className="w-3.5 h-3.5" />
@@ -1249,8 +1249,8 @@ export default function InstructorCourseArchitect({
                     onClick={() => setThumbnailSourceTab("presets")}
                     className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
                       thumbnailSourceTab === "presets"
-                        ? "bg-[#2B82C9] text-white"
-                        : "text-slate-400 hover:text-white"
+                        ? "bg-[#2B82C9] text-white shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -1277,8 +1277,8 @@ export default function InstructorCourseArchitect({
                     onClick={() => fileInputRef.current?.click()}
                     className={`md:col-span-2 border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
                       dragOver
-                        ? "border-sky-400 bg-sky-500/10"
-                        : "border-white/15 bg-slate-950 hover:border-white/30 hover:bg-slate-900/50"
+                        ? "border-[#2B82C9] bg-sky-50"
+                        : "border-slate-300 bg-slate-50 hover:border-slate-400 hover:bg-slate-100/70"
                     }`}
                   >
                     <input
@@ -1293,38 +1293,38 @@ export default function InstructorCourseArchitect({
                       className="hidden"
                     />
 
-                    <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-sky-400 mb-3 shadow-inner">
+                    <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-[#2B82C9] mb-3 shadow-xs">
                       {isUploading ? (
-                        <RefreshCw className="w-6 h-6 animate-spin text-sky-400" />
+                        <RefreshCw className="w-6 h-6 animate-spin text-[#2B82C9]" />
                       ) : (
                         <Upload className="w-6 h-6" />
                       )}
                     </div>
 
-                    <p className="text-sm font-bold text-white mb-1">
+                    <p className="text-sm font-bold text-slate-900 mb-1">
                       {isUploading ? "Compressing & Optimizing Thumbnail..." : "Click or drag & drop high-res thumbnail"}
                     </p>
-                    <p className="text-xs text-slate-400 mb-3 font-mono">
+                    <p className="text-xs text-slate-500 mb-3 font-mono">
                       PNG, JPG, or WEBP (Auto-compressed to &lt;150KB, 1280px max)
                     </p>
 
                     {uploadError && (
-                      <p className="text-xs text-rose-400 font-semibold mt-2">{uploadError}</p>
+                      <p className="text-xs text-rose-600 font-semibold mt-2">{uploadError}</p>
                     )}
                   </div>
 
                   {/* Live Preview Card */}
                   <div className="space-y-2">
-                    <span className="text-xs font-mono font-bold text-slate-400 uppercase">Live Image Preview</span>
-                    <div className="relative aspect-video rounded-xl overflow-hidden border border-white/15 bg-slate-950 group">
+                    <span className="text-xs font-mono font-bold text-slate-500 uppercase">Live Image Preview</span>
+                    <div className="relative aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-100 group">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={localPreview || thumbnailUrl}
                         alt="Course Thumbnail"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent flex items-end p-3">
-                        <span className="text-[10px] font-mono text-white/90 bg-black/50 px-2 py-0.5 rounded backdrop-blur-xs truncate max-w-[240px]">
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-900/70 via-transparent to-transparent flex items-end p-3">
+                        <span className="text-[10px] font-mono text-white/95 bg-slate-900/60 px-2 py-0.5 rounded backdrop-blur-xs truncate max-w-[240px]">
                           {thumbnailUrl ? (thumbnailUrl.startsWith("data:") ? "Embedded Data URL (Canvas Optimized)" : thumbnailUrl) : "No thumbnail set"}
                         </span>
                       </div>
@@ -1344,8 +1344,8 @@ export default function InstructorCourseArchitect({
                       }}
                       className={`relative aspect-video rounded-xl overflow-hidden border-2 text-left group transition-all cursor-pointer ${
                         thumbnailUrl === preset.url
-                          ? "border-sky-400 ring-2 ring-sky-400/30"
-                          : "border-white/10 hover:border-white/30"
+                          ? "border-[#2B82C9] ring-2 ring-sky-200"
+                          : "border-slate-200 hover:border-slate-300"
                       }`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1354,13 +1354,13 @@ export default function InstructorCourseArchitect({
                         alt={preset.label}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
-                      <div className="absolute inset-0 bg-slate-950/60 p-2 flex items-end">
+                      <div className="absolute inset-0 bg-slate-900/50 p-2 flex items-end">
                         <span className="text-[10px] font-bold text-white leading-tight">
                           {preset.label}
                         </span>
                       </div>
                       {thumbnailUrl === preset.url && (
-                        <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-sky-400 text-slate-950 flex items-center justify-center">
+                        <div className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-[#2B82C9] text-white flex items-center justify-center">
                           <Check className="w-2.5 h-2.5 stroke-[3]" />
                         </div>
                       )}
@@ -1371,10 +1371,10 @@ export default function InstructorCourseArchitect({
             </div>
 
             {/* Learning Outcomes */}
-            <div className="bg-slate-900/60 backdrop-blur-md rounded-2xl border border-white/10 p-6 sm:p-8 space-y-6">
-              <div className="border-b border-white/10 pb-4">
-                <h2 className="text-lg font-bold text-white">1.4 LEARNING OUTCOMES</h2>
-                <p className="text-xs text-slate-400 mt-1">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+              <div className="border-b border-slate-200 pb-4">
+                <h2 className="text-lg font-bold text-slate-900">1.4 LEARNING OUTCOMES</h2>
+                <p className="text-xs text-slate-500 mt-1">
                   After completing the course, the learner should be able to:
                 </p>
               </div>
@@ -1416,23 +1416,23 @@ export default function InstructorCourseArchitect({
                           }
                         }
                       }}
-                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-200 transition-all group select-none ${
+                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-800 transition-all group select-none ${
                         isDragging
-                          ? "opacity-50 scale-[0.99] border-sky-400/50 bg-slate-900"
+                          ? "opacity-50 scale-[0.99] border-[#2B82C9] bg-sky-50"
                           : isDragOver
-                          ? "border-sky-400 bg-sky-500/10 shadow-lg ring-1 ring-sky-400/30"
-                          : "bg-slate-950 border-white/10 hover:border-white/25"
+                          ? "border-[#2B82C9] bg-sky-50 shadow-sm ring-1 ring-sky-200"
+                          : "bg-slate-50 border-slate-200 hover:border-slate-300"
                       }`}
                     >
-                      <GripVertical className="w-4 h-4 cursor-grab active:cursor-grabbing text-slate-500 hover:text-slate-300 mr-1 shrink-0 transition-colors" />
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <GripVertical className="w-4 h-4 cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 mr-1 shrink-0 transition-colors" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                       <span className="flex-1 select-text">{outcome}</span>
                       <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
                         <button
                           type="button"
                           disabled={idx === 0}
                           onClick={() => moveItem("outcomes", idx, "up")}
-                          className="p-1 text-slate-500 hover:text-slate-300 disabled:opacity-20 disabled:hover:text-slate-500 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 disabled:hover:text-slate-400 transition-colors cursor-pointer disabled:cursor-not-allowed"
                           title="Move up"
                         >
                           <ChevronUp className="w-3.5 h-3.5" />
@@ -1441,7 +1441,7 @@ export default function InstructorCourseArchitect({
                           type="button"
                           disabled={idx === whatYoullLearn.length - 1}
                           onClick={() => moveItem("outcomes", idx, "down")}
-                          className="p-1 text-slate-500 hover:text-slate-300 disabled:opacity-20 disabled:hover:text-slate-500 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 disabled:hover:text-slate-400 transition-colors cursor-pointer disabled:cursor-not-allowed"
                           title="Move down"
                         >
                           <ChevronDown className="w-3.5 h-3.5" />
@@ -1449,7 +1449,7 @@ export default function InstructorCourseArchitect({
                         <button
                           type="button"
                           onClick={() => removeOutcome(idx)}
-                          className="p-1 text-slate-500 hover:text-rose-400 transition-colors cursor-pointer ml-1"
+                          className="p-1 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer ml-1"
                           title="Delete outcome"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1471,12 +1471,12 @@ export default function InstructorCourseArchitect({
                       }
                     }}
                     placeholder="Add an actionable skill outcome and press Enter..."
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-sky-400"
+                    className="flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-xs focus:outline-none focus:border-[#2B82C9]"
                   />
                   <button
                     type="button"
                     onClick={addOutcome}
-                    className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Outcome</span>
@@ -1486,10 +1486,10 @@ export default function InstructorCourseArchitect({
             </div>
 
             {/* Course Includes Package */}
-            <div className="bg-slate-900/60 backdrop-blur-md rounded-2xl border border-white/10 p-6 sm:p-8 space-y-6">
-              <div className="border-b border-white/10 pb-4">
-                <h2 className="text-lg font-bold text-white">1.5 This Course Includes</h2>
-                <p className="text-xs text-slate-400 mt-1">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+              <div className="border-b border-slate-200 pb-4">
+                <h2 className="text-lg font-bold text-slate-900">1.5 This Course Includes</h2>
+                <p className="text-xs text-slate-500 mt-1">
                   Deliverables, calculation spreadsheets, and certification deliverables.
                 </p>
               </div>
@@ -1531,23 +1531,23 @@ export default function InstructorCourseArchitect({
                           }
                         }
                       }}
-                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-200 transition-all group select-none ${
+                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-800 transition-all group select-none ${
                         isDragging
-                          ? "opacity-50 scale-[0.99] border-sky-400/50 bg-slate-900"
+                          ? "opacity-50 scale-[0.99] border-[#2B82C9] bg-sky-50"
                           : isDragOver
-                          ? "border-sky-400 bg-sky-500/10 shadow-lg ring-1 ring-sky-400/30"
-                          : "bg-slate-950 border-white/10 hover:border-white/25"
+                          ? "border-[#2B82C9] bg-sky-50 shadow-sm ring-1 ring-sky-200"
+                          : "bg-slate-50 border-slate-200 hover:border-slate-300"
                       }`}
                     >
-                      <GripVertical className="w-4 h-4 cursor-grab active:cursor-grabbing text-slate-500 hover:text-slate-300 mr-1 shrink-0 transition-colors" />
-                      <Award className="w-4 h-4 text-sky-400 shrink-0" />
+                      <GripVertical className="w-4 h-4 cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 mr-1 shrink-0 transition-colors" />
+                      <Award className="w-4 h-4 text-[#2B82C9] shrink-0" />
                       <span className="flex-1 select-text">{inc}</span>
                       <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
                         <button
                           type="button"
                           disabled={idx === 0}
                           onClick={() => moveItem("inclusions", idx, "up")}
-                          className="p-1 text-slate-500 hover:text-slate-300 disabled:opacity-20 disabled:hover:text-slate-500 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 disabled:hover:text-slate-400 transition-colors cursor-pointer disabled:cursor-not-allowed"
                           title="Move up"
                         >
                           <ChevronUp className="w-3.5 h-3.5" />
@@ -1556,7 +1556,7 @@ export default function InstructorCourseArchitect({
                           type="button"
                           disabled={idx === includesList.length - 1}
                           onClick={() => moveItem("inclusions", idx, "down")}
-                          className="p-1 text-slate-500 hover:text-slate-300 disabled:opacity-20 disabled:hover:text-slate-500 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 disabled:hover:text-slate-400 transition-colors cursor-pointer disabled:cursor-not-allowed"
                           title="Move down"
                         >
                           <ChevronDown className="w-3.5 h-3.5" />
@@ -1564,7 +1564,7 @@ export default function InstructorCourseArchitect({
                         <button
                           type="button"
                           onClick={() => removeInclusion(idx)}
-                          className="p-1 text-slate-500 hover:text-rose-400 transition-colors cursor-pointer ml-1"
+                          className="p-1 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer ml-1"
                           title="Delete inclusion"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1586,12 +1586,12 @@ export default function InstructorCourseArchitect({
                       }
                     }}
                     placeholder="Add an included resource deliverable..."
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-sky-400"
+                    className="flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-xs focus:outline-none focus:border-[#2B82C9]"
                   />
                   <button
                     type="button"
                     onClick={addInclusion}
-                    className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Item</span>
@@ -1601,10 +1601,10 @@ export default function InstructorCourseArchitect({
             </div>
 
             {/* 1.6 Target Audience */}
-            <div className="bg-slate-900/60 backdrop-blur-md rounded-2xl border border-white/10 p-6 sm:p-8 space-y-6">
-              <div className="border-b border-white/10 pb-4">
-                <h2 className="text-lg font-bold text-white uppercase tracking-wide">1.6 Target Audience</h2>
-                <p className="text-xs text-slate-400 mt-1">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+              <div className="border-b border-slate-200 pb-4">
+                <h2 className="text-lg font-bold text-slate-900 uppercase tracking-wide">1.6 Target Audience</h2>
+                <p className="text-xs text-slate-500 mt-1">
                   Define who should take this course (displayed under &apos;Who this course is for&apos; on the course page).
                 </p>
               </div>
@@ -1646,23 +1646,23 @@ export default function InstructorCourseArchitect({
                           }
                         }
                       }}
-                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-200 transition-all group select-none ${
+                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-800 transition-all group select-none ${
                         isDragging
-                          ? "opacity-50 scale-[0.99] border-sky-400/50 bg-slate-900"
+                          ? "opacity-50 scale-[0.99] border-[#2B82C9] bg-sky-50"
                           : isDragOver
-                          ? "border-sky-400 bg-sky-500/10 shadow-lg ring-1 ring-sky-400/30"
-                          : "bg-slate-950 border-white/10 hover:border-white/25"
+                          ? "border-[#2B82C9] bg-sky-50 shadow-sm ring-1 ring-sky-200"
+                          : "bg-slate-50 border-slate-200 hover:border-slate-300"
                       }`}
                     >
-                      <GripVertical className="w-4 h-4 cursor-grab active:cursor-grabbing text-slate-500 hover:text-slate-300 mr-1 shrink-0 transition-colors" />
-                      <Users className="w-4 h-4 text-purple-400 shrink-0" />
+                      <GripVertical className="w-4 h-4 cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 mr-1 shrink-0 transition-colors" />
+                      <Users className="w-4 h-4 text-purple-600 shrink-0" />
                       <span className="flex-1 select-text">{audience}</span>
                       <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
                         <button
                           type="button"
                           disabled={idx === 0}
                           onClick={() => moveItem("targetAudience", idx, "up")}
-                          className="p-1 text-slate-500 hover:text-slate-300 disabled:opacity-20 disabled:hover:text-slate-500 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 disabled:hover:text-slate-400 transition-colors cursor-pointer disabled:cursor-not-allowed"
                           title="Move up"
                         >
                           <ChevronUp className="w-3.5 h-3.5" />
@@ -1671,7 +1671,7 @@ export default function InstructorCourseArchitect({
                           type="button"
                           disabled={idx === targetAudience.length - 1}
                           onClick={() => moveItem("targetAudience", idx, "down")}
-                          className="p-1 text-slate-500 hover:text-slate-300 disabled:opacity-20 disabled:hover:text-slate-500 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 disabled:hover:text-slate-400 transition-colors cursor-pointer disabled:cursor-not-allowed"
                           title="Move down"
                         >
                           <ChevronDown className="w-3.5 h-3.5" />
@@ -1679,7 +1679,7 @@ export default function InstructorCourseArchitect({
                         <button
                           type="button"
                           onClick={() => removeAudience(idx)}
-                          className="p-1 text-slate-500 hover:text-rose-400 transition-colors cursor-pointer ml-1"
+                          className="p-1 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer ml-1"
                           title="Delete audience item"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1701,12 +1701,12 @@ export default function InstructorCourseArchitect({
                       }
                     }}
                     placeholder="e.g. Electrical engineers, technicians, and installers aiming for commercial EPC mastery"
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-sky-400"
+                    className="flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-xs focus:outline-none focus:border-[#2B82C9]"
                   />
                   <button
                     type="button"
                     onClick={addAudience}
-                    className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                    className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>+ Add Audience</span>
@@ -1716,10 +1716,10 @@ export default function InstructorCourseArchitect({
             </div>
 
             {/* 1.7 Course Prerequisites & Requirements */}
-            <div className="bg-slate-900/60 backdrop-blur-md rounded-2xl border border-white/10 p-6 sm:p-8 space-y-6">
-              <div className="border-b border-white/10 pb-4">
-                <h2 className="text-lg font-bold text-white uppercase tracking-wide">1.7 Course Prerequisites &amp; Requirements</h2>
-                <p className="text-xs text-slate-400 mt-1">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+              <div className="border-b border-slate-200 pb-4">
+                <h2 className="text-lg font-bold text-slate-900 uppercase tracking-wide">1.7 Course Prerequisites &amp; Requirements</h2>
+                <p className="text-xs text-slate-500 mt-1">
                   List tools, background knowledge, or equipment students need before enrolling.
                 </p>
               </div>
@@ -1761,23 +1761,23 @@ export default function InstructorCourseArchitect({
                           }
                         }
                       }}
-                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-200 transition-all group select-none ${
+                      className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm text-slate-800 transition-all group select-none ${
                         isDragging
-                          ? "opacity-50 scale-[0.99] border-sky-400/50 bg-slate-900"
+                          ? "opacity-50 scale-[0.99] border-[#2B82C9] bg-sky-50"
                           : isDragOver
-                          ? "border-sky-400 bg-sky-500/10 shadow-lg ring-1 ring-sky-400/30"
-                          : "bg-slate-950 border-white/10 hover:border-white/25"
+                          ? "border-[#2B82C9] bg-sky-50 shadow-sm ring-1 ring-sky-200"
+                          : "bg-slate-50 border-slate-200 hover:border-slate-300"
                       }`}
                     >
-                      <GripVertical className="w-4 h-4 cursor-grab active:cursor-grabbing text-slate-500 hover:text-slate-300 mr-1 shrink-0 transition-colors" />
-                      <CheckSquare className="w-4 h-4 text-amber-400 shrink-0" />
+                      <GripVertical className="w-4 h-4 cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 mr-1 shrink-0 transition-colors" />
+                      <CheckSquare className="w-4 h-4 text-amber-600 shrink-0" />
                       <span className="flex-1 select-text">{req}</span>
                       <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
                         <button
                           type="button"
                           disabled={idx === 0}
                           onClick={() => moveItem("requirements", idx, "up")}
-                          className="p-1 text-slate-500 hover:text-slate-300 disabled:opacity-20 disabled:hover:text-slate-500 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 disabled:hover:text-slate-400 transition-colors cursor-pointer disabled:cursor-not-allowed"
                           title="Move up"
                         >
                           <ChevronUp className="w-3.5 h-3.5" />
@@ -1786,7 +1786,7 @@ export default function InstructorCourseArchitect({
                           type="button"
                           disabled={idx === requirements.length - 1}
                           onClick={() => moveItem("requirements", idx, "down")}
-                          className="p-1 text-slate-500 hover:text-slate-300 disabled:opacity-20 disabled:hover:text-slate-500 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 disabled:hover:text-slate-400 transition-colors cursor-pointer disabled:cursor-not-allowed"
                           title="Move down"
                         >
                           <ChevronDown className="w-3.5 h-3.5" />
@@ -1794,7 +1794,7 @@ export default function InstructorCourseArchitect({
                         <button
                           type="button"
                           onClick={() => removeRequirement(idx)}
-                          className="p-1 text-slate-500 hover:text-rose-400 transition-colors cursor-pointer ml-1"
+                          className="p-1 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer ml-1"
                           title="Delete requirement"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1816,12 +1816,12 @@ export default function InstructorCourseArchitect({
                       }
                     }}
                     placeholder="e.g. Basic understanding of electrical principles (Voltage, Current, Resistance)"
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-sky-400"
+                    className="flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-xs focus:outline-none focus:border-[#2B82C9]"
                   />
                   <button
                     type="button"
                     onClick={addRequirement}
-                    className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                    className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>+ Add Requirement</span>
@@ -1834,7 +1834,7 @@ export default function InstructorCourseArchitect({
               <button
                 type="button"
                 onClick={() => setActiveTab("curriculum")}
-                className="px-6 py-3 rounded-xl bg-[#2B82C9] hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-lg shadow-sky-500/20"
+                className="px-6 py-3 rounded-xl bg-[#2B82C9] hover:bg-[#1e68a6] text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-sm"
               >
                 <span>Proceed to Tab 2: Curriculum &amp; Videos</span>
                 <ChevronDown className="w-4 h-4 -rotate-90" />
@@ -1846,10 +1846,10 @@ export default function InstructorCourseArchitect({
         {/* TAB 2: MODULAR CURRICULUM & VIDEOS */}
         {activeTab === "curriculum" && (
           <div className="space-y-6 animate-in fade-in duration-200">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/60 p-6 rounded-2xl border border-white/10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
               <div>
-                <h2 className="text-lg font-bold text-white">2. Modular Syllabus &amp; Technical Lessons</h2>
-                <p className="text-xs text-slate-400 mt-1">
+                <h2 className="text-lg font-bold text-slate-900">2. Modular Syllabus &amp; Technical Lessons</h2>
+                <p className="text-xs text-slate-500 mt-1">
                   Organize chapters into progressive modules with video lectures and quizzes.
                 </p>
               </div>
@@ -1857,7 +1857,7 @@ export default function InstructorCourseArchitect({
               <button
                 type="button"
                 onClick={addModule}
-                className="px-4 py-2.5 rounded-xl bg-[#2B82C9] hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-sky-500/20 cursor-pointer max-w-fit"
+                className="px-4 py-2.5 rounded-xl bg-[#2B82C9] hover:bg-[#1e68a6] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer max-w-fit"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Module Chapter</span>
@@ -1872,23 +1872,23 @@ export default function InstructorCourseArchitect({
                 return (
                   <div
                     key={mod.id}
-                    className="rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-md overflow-hidden transition-all"
+                    className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden transition-all"
                   >
                     {/* Module Accordion Header */}
-                    <div className="p-4 sm:p-5 flex items-center justify-between gap-3 bg-slate-900/90 border-b border-white/10">
+                    <div className="p-4 sm:p-5 flex items-center justify-between gap-3 bg-slate-50 border-b border-slate-200">
                       <button
                         type="button"
                         onClick={() => toggleModuleAccordion(mod.id)}
                         className="flex items-center gap-3 text-left flex-1 cursor-pointer"
                       >
-                        <div className="w-7 h-7 rounded-lg bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center justify-center text-xs font-mono font-bold shrink-0">
+                        <div className="w-7 h-7 rounded-lg bg-sky-50 text-[#2B82C9] border border-sky-200 flex items-center justify-center text-xs font-mono font-bold shrink-0">
                           {mIdx + 1}
                         </div>
                         <div>
-                          <h3 className="text-sm sm:text-base font-bold text-white leading-tight">
+                          <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-tight">
                             {mod.title || `Module ${mIdx + 1}`}
                           </h3>
-                          <span className="text-[11px] text-slate-400 font-mono">
+                          <span className="text-[11px] text-slate-500 font-mono">
                             {mod.lessons.length} Lessons • {mod.hasQuiz ? "Includes Quiz Assessment" : "No Quiz"}
                           </span>
                         </div>
@@ -1898,7 +1898,7 @@ export default function InstructorCourseArchitect({
                         <button
                           type="button"
                           onClick={() => removeModule(mIdx)}
-                          className="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
+                          className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                           title="Delete module"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1906,7 +1906,7 @@ export default function InstructorCourseArchitect({
                         <button
                           type="button"
                           onClick={() => toggleModuleAccordion(mod.id)}
-                          className="p-2 text-slate-400 hover:text-white rounded-lg transition-colors cursor-pointer"
+                          className="p-2 text-slate-400 hover:text-slate-700 rounded-lg transition-colors cursor-pointer"
                         >
                           {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                         </button>
@@ -1918,19 +1918,19 @@ export default function InstructorCourseArchitect({
                       <div className="p-6 sm:p-8 space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="space-y-1.5">
-                            <label className="block text-[11px] font-mono font-bold uppercase text-slate-300">
+                            <label className="block text-[11px] font-mono font-bold uppercase text-slate-600">
                               Module Title
                             </label>
                             <input
                               type="text"
                               value={mod.title}
                               onChange={(e) => updateModuleTitle(mIdx, e.target.value)}
-                              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white text-xs font-semibold focus:outline-none focus:border-sky-400"
+                              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 text-xs font-semibold focus:outline-none focus:border-[#2B82C9]"
                             />
                           </div>
 
                           <div className="space-y-1.5">
-                            <label className="block text-[11px] font-mono font-bold uppercase text-slate-300">
+                            <label className="block text-[11px] font-mono font-bold uppercase text-slate-600">
                               Module Overview Description
                             </label>
                             <input
@@ -1938,21 +1938,21 @@ export default function InstructorCourseArchitect({
                               value={mod.description}
                               onChange={(e) => updateModuleDesc(mIdx, e.target.value)}
                               placeholder="Key engineering methodologies acquired..."
-                              className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white text-xs focus:outline-none focus:border-sky-400"
+                              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 text-xs focus:outline-none focus:border-[#2B82C9]"
                             />
                           </div>
                         </div>
 
                         {/* Lessons List within Module */}
                         <div className="space-y-3 pt-2">
-                          <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                            <span className="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider">
+                          <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                            <span className="text-xs font-mono font-bold text-slate-600 uppercase tracking-wider">
                               Lessons ({mod.lessons.length})
                             </span>
                             <button
                               type="button"
                               onClick={() => addLesson(mIdx)}
-                              className="px-3 py-1 text-xs font-bold rounded-lg bg-white/10 hover:bg-white/15 text-white flex items-center gap-1 cursor-pointer transition-colors"
+                              className="px-3 py-1 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 flex items-center gap-1 cursor-pointer transition-colors"
                             >
                               <Plus className="w-3 h-3" />
                               <span>Add Lesson</span>
@@ -1963,23 +1963,23 @@ export default function InstructorCourseArchitect({
                             {mod.lessons.map((les, lIdx) => (
                               <div
                                 key={les.id}
-                                className="p-4 rounded-xl bg-slate-950 border border-white/10 space-y-3"
+                                className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3"
                               >
                                 <div className="flex items-center justify-between gap-3">
                                   <div className="flex items-center gap-2 flex-1">
-                                    <Video className="w-4 h-4 text-sky-400 shrink-0" />
+                                    <Video className="w-4 h-4 text-[#2B82C9] shrink-0" />
                                     <input
                                       type="text"
                                       value={les.title}
                                       onChange={(e) => updateLesson(mIdx, lIdx, "title", e.target.value)}
                                       placeholder="Lesson title..."
-                                      className="w-full bg-transparent text-xs font-bold text-white focus:outline-none border-b border-transparent focus:border-sky-400 pb-0.5"
+                                      className="w-full bg-transparent text-xs font-bold text-slate-900 focus:outline-none border-b border-transparent focus:border-[#2B82C9] pb-0.5"
                                     />
                                   </div>
                                   <button
                                     type="button"
                                     onClick={() => removeLesson(mIdx, lIdx)}
-                                    className="text-slate-500 hover:text-rose-400 p-1 cursor-pointer"
+                                    className="text-slate-400 hover:text-rose-600 p-1 cursor-pointer"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
@@ -1987,19 +1987,19 @@ export default function InstructorCourseArchitect({
 
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                                   <div>
-                                    <label className="block text-[10px] font-mono text-slate-400 mb-1">
+                                    <label className="block text-[10px] font-mono text-slate-500 mb-1">
                                       Duration (e.g. 45m)
                                     </label>
                                     <input
                                       type="text"
                                       value={les.durationText}
                                       onChange={(e) => updateLesson(mIdx, lIdx, "durationText", e.target.value)}
-                                      className="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-sky-400"
+                                      className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 font-mono text-xs focus:outline-none focus:border-[#2B82C9]"
                                     />
                                   </div>
 
                                   <div>
-                                    <label className="block text-[10px] font-mono text-slate-400 mb-1">
+                                    <label className="block text-[10px] font-mono text-slate-500 mb-1">
                                       Video Stream URL (HLS / MP4)
                                     </label>
                                     <input
@@ -2007,17 +2007,17 @@ export default function InstructorCourseArchitect({
                                       value={les.videoUrl}
                                       onChange={(e) => updateLesson(mIdx, lIdx, "videoUrl", e.target.value)}
                                       placeholder="https://.../stream.mp4"
-                                      className="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-sky-400"
+                                      className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder-slate-400 font-mono text-xs focus:outline-none focus:border-[#2B82C9]"
                                     />
                                   </div>
 
                                   <div className="flex items-center gap-2 pt-4">
-                                    <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-slate-300">
+                                    <label className="flex items-center gap-2 cursor-pointer select-none text-xs text-slate-700">
                                       <input
                                         type="checkbox"
                                         checked={les.isPreview}
                                         onChange={(e) => updateLesson(mIdx, lIdx, "isPreview", e.target.checked)}
-                                        className="rounded border-white/20 bg-slate-900 text-sky-500 focus:ring-sky-500"
+                                        className="rounded border-slate-300 bg-white text-[#2B82C9] focus:ring-[#2B82C9]"
                                       />
                                       <span>Free Preview Lesson</span>
                                     </label>
@@ -2029,11 +2029,11 @@ export default function InstructorCourseArchitect({
                         </div>
 
                         {/* Quiz Section within Module */}
-                        <div className="pt-4 border-t border-white/10 space-y-4">
+                        <div className="pt-4 border-t border-slate-200 space-y-4">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <HelpCircle className="w-4 h-4 text-emerald-400" />
-                              <span className="text-xs font-mono font-bold text-slate-300 uppercase">
+                              <HelpCircle className="w-4 h-4 text-emerald-600" />
+                              <span className="text-xs font-mono font-bold text-slate-700 uppercase">
                                 Module Quiz Assessment
                               </span>
                             </div>
@@ -2043,8 +2043,8 @@ export default function InstructorCourseArchitect({
                               onClick={() => toggleQuiz(mIdx)}
                               className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
                                 mod.hasQuiz
-                                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                                  : "bg-white/10 text-slate-300 hover:bg-white/15"
+                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                  : "bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200"
                               }`}
                             >
                               {mod.hasQuiz ? "Quiz Enabled" : "+ Enable Assessment"}
@@ -2052,10 +2052,10 @@ export default function InstructorCourseArchitect({
                           </div>
 
                           {mod.hasQuiz && (
-                            <div className="p-5 rounded-xl bg-slate-950/70 border border-emerald-500/20 space-y-4">
+                            <div className="p-5 rounded-xl bg-emerald-50/40 border border-emerald-200 space-y-4">
                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                 <div className="sm:col-span-2">
-                                  <label className="block text-[10px] font-mono text-slate-400 mb-1">
+                                  <label className="block text-[10px] font-mono text-slate-600 mb-1">
                                     Quiz Assessment Title
                                   </label>
                                   <input
@@ -2067,12 +2067,12 @@ export default function InstructorCourseArchitect({
                                       setModules(copy);
                                       setIsDirty(true);
                                     }}
-                                    className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/15 text-white text-xs font-semibold focus:outline-none focus:border-emerald-400"
+                                    className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-xs font-semibold focus:outline-none focus:border-emerald-500"
                                   />
                                 </div>
 
                                 <div>
-                                  <label className="block text-[10px] font-mono text-slate-400 mb-1">
+                                  <label className="block text-[10px] font-mono text-slate-600 mb-1">
                                     Passing Score Threshold (%)
                                   </label>
                                   <input
@@ -2081,7 +2081,7 @@ export default function InstructorCourseArchitect({
                                     onChange={(e) => updateQuizPassingScore(mIdx, Number(e.target.value))}
                                     min={50}
                                     max={100}
-                                    className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/15 text-white font-mono text-xs focus:outline-none focus:border-emerald-400"
+                                    className="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-900 font-mono text-xs focus:outline-none focus:border-emerald-500"
                                   />
                                 </div>
                               </div>
@@ -2089,13 +2089,13 @@ export default function InstructorCourseArchitect({
                               {/* Questions List */}
                               <div className="space-y-4 pt-2">
                                 <div className="flex items-center justify-between">
-                                  <span className="text-[11px] font-mono text-slate-400">
+                                  <span className="text-[11px] font-mono text-slate-600">
                                     Questions ({mod.quiz.questions.length})
                                   </span>
                                   <button
                                     type="button"
                                     onClick={() => addQuestion(mIdx)}
-                                    className="px-2.5 py-1 text-[11px] font-bold rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30 transition-colors cursor-pointer"
+                                    className="px-2.5 py-1 text-[11px] font-bold rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer"
                                   >
                                     + Add Question
                                   </button>
@@ -2104,24 +2104,24 @@ export default function InstructorCourseArchitect({
                                 {mod.quiz.questions.map((q, qIdx) => (
                                   <div
                                     key={q.id}
-                                    className="p-4 rounded-xl bg-slate-900/90 border border-white/10 space-y-3"
+                                    className="p-4 rounded-xl bg-white border border-slate-200 space-y-3"
                                   >
                                     <div className="flex items-start justify-between gap-3">
                                       <div className="flex items-center gap-2 flex-1">
-                                        <span className="text-xs font-mono font-bold text-emerald-400">
+                                        <span className="text-xs font-mono font-bold text-emerald-600">
                                           Q{qIdx + 1}.
                                         </span>
                                         <input
                                           type="text"
                                           value={q.question}
                                           onChange={(e) => updateQuestion(mIdx, qIdx, "question", e.target.value)}
-                                          className="w-full bg-transparent text-xs font-bold text-white focus:outline-none border-b border-white/10 focus:border-emerald-400 pb-1"
+                                          className="w-full bg-transparent text-xs font-bold text-slate-900 focus:outline-none border-b border-slate-200 focus:border-emerald-500 pb-1"
                                         />
                                       </div>
                                       <button
                                         type="button"
                                         onClick={() => removeQuestion(mIdx, qIdx)}
-                                        className="text-slate-500 hover:text-rose-400 p-1 cursor-pointer"
+                                        className="text-slate-400 hover:text-rose-600 p-1 cursor-pointer"
                                       >
                                         <Trash2 className="w-3.5 h-3.5" />
                                       </button>
@@ -2134,8 +2134,8 @@ export default function InstructorCourseArchitect({
                                           key={optIdx}
                                           className={`flex items-center gap-2 p-2 rounded-lg border text-xs ${
                                             q.correctOptionIndex === optIdx
-                                              ? "border-emerald-500/50 bg-emerald-500/10"
-                                              : "border-white/10 bg-slate-950"
+                                              ? "border-emerald-300 bg-emerald-50"
+                                              : "border-slate-200 bg-slate-50"
                                           }`}
                                         >
                                           <input
@@ -2143,13 +2143,13 @@ export default function InstructorCourseArchitect({
                                             name={`correct-${mod.id}-${q.id}`}
                                             checked={q.correctOptionIndex === optIdx}
                                             onChange={() => updateQuestion(mIdx, qIdx, "correctOptionIndex", optIdx)}
-                                            className="text-emerald-500 focus:ring-emerald-500"
+                                            className="text-emerald-600 focus:ring-emerald-500"
                                           />
                                           <input
                                             type="text"
                                             value={opt}
                                             onChange={(e) => updateOption(mIdx, qIdx, optIdx, e.target.value)}
-                                            className="w-full bg-transparent text-xs text-slate-200 focus:outline-none"
+                                            className="w-full bg-transparent text-xs text-slate-800 focus:outline-none"
                                           />
                                         </div>
                                       ))}
@@ -2161,7 +2161,7 @@ export default function InstructorCourseArchitect({
                                         value={q.explanation}
                                         onChange={(e) => updateQuestion(mIdx, qIdx, "explanation", e.target.value)}
                                         placeholder="Explanation / technical rationale shown after answering..."
-                                        className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-white/10 text-slate-400 text-[11px] focus:outline-none focus:border-emerald-400"
+                                        className="w-full px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 placeholder-slate-400 text-[11px] focus:outline-none focus:border-emerald-500"
                                       />
                                     </div>
                                   </div>
@@ -2177,11 +2177,11 @@ export default function InstructorCourseArchitect({
               })}
             </div>
 
-            <div className="flex items-center justify-between pt-6 border-t border-white/10">
+            <div className="flex items-center justify-between pt-6 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => setActiveTab("metadata")}
-                className="px-5 py-2.5 rounded-xl border border-white/15 hover:bg-white/5 text-slate-300 text-xs font-semibold cursor-pointer"
+                className="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer"
               >
                 Back to Tab 1: Metadata
               </button>
@@ -2189,7 +2189,7 @@ export default function InstructorCourseArchitect({
               <button
                 type="button"
                 onClick={() => setActiveTab("review")}
-                className="px-6 py-2.5 rounded-xl bg-[#2B82C9] hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-lg shadow-sky-500/20"
+                className="px-6 py-2.5 rounded-xl bg-[#2B82C9] hover:bg-[#1e68a6] text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-sm"
               >
                 <span>Proceed to Tab 3: Live Preview</span>
                 <ChevronDown className="w-4 h-4 -rotate-90" />
@@ -2201,10 +2201,10 @@ export default function InstructorCourseArchitect({
         {/* TAB 3: LIVE PREVIEW & FINAL PUBLICATION */}
         {activeTab === "review" && (
           <div className="space-y-8 animate-in fade-in duration-200">
-            <div className="p-6 rounded-2xl bg-slate-900/60 border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h2 className="text-lg font-bold text-white">3. Public Student Catalog Preview</h2>
-                <p className="text-xs text-slate-400 mt-1">
+                <h2 className="text-lg font-bold text-slate-900">3. Public Student Catalog Preview</h2>
+                <p className="text-xs text-slate-500 mt-1">
                   Inspect how this accredited program will appear to prospective candidates before submitting to Program Administration for approval.
                 </p>
               </div>
@@ -2214,7 +2214,7 @@ export default function InstructorCourseArchitect({
                   type="button"
                   onClick={() => handleSaveDraft(false)}
                   disabled={isSavingDraft || isPublishing}
-                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold flex items-center gap-2 cursor-pointer"
                 >
                   <Save className="w-4 h-4" />
                   <span>{isSavingDraft ? "Saving..." : "Save Draft"}</span>
@@ -2223,10 +2223,10 @@ export default function InstructorCourseArchitect({
                   type="button"
                   onClick={handleSubmitForApproval}
                   disabled={isSavingDraft || isPublishing}
-                  className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-2 shadow-lg shadow-amber-500/20 cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs flex items-center gap-2 shadow-sm cursor-pointer"
                 >
                   {isPublishing ? (
-                    <Loader2 className="w-4 h-4 animate-spin text-slate-950" />
+                    <Loader2 className="w-4 h-4 animate-spin text-white" />
                   ) : (
                     <Send className="w-4 h-4" />
                   )}
@@ -2236,53 +2236,53 @@ export default function InstructorCourseArchitect({
             </div>
 
             {/* Mock Course Detail View */}
-            <div className="bg-slate-900 rounded-2xl border border-white/10 overflow-hidden shadow-2xl">
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
               {/* Mock Banner */}
-              <div className="p-6 sm:p-10 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border-b border-white/10">
+              <div className="p-6 sm:p-10 bg-gradient-to-r from-sky-50 via-white to-slate-50 border-b border-slate-200">
                 <div className="max-w-4xl space-y-4">
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/30 text-xs font-mono font-bold">
+                    <span className="px-2.5 py-0.5 rounded bg-sky-50 text-[#2B82C9] border border-sky-200 text-xs font-mono font-bold">
                       {code || "COURSE CODE"}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded bg-white/10 text-slate-300 text-xs font-mono uppercase">
+                    <span className="px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-xs font-mono uppercase">
                       {level}
                     </span>
                     {badge && (
-                      <span className="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold">
+                      <span className="px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
                         {badge}
                       </span>
                     )}
                   </div>
 
-                  <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+                  <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
                     {title || "Untitled Solar Engineering Course"}
                   </h1>
 
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
+                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
                     {subtitle || description || "Comprehensive accredited technical training syllabus."}
                   </p>
 
-                  <div className="flex items-center flex-wrap gap-6 text-xs text-slate-400 pt-2 font-mono">
+                  <div className="flex items-center flex-wrap gap-6 text-xs text-slate-500 pt-2 font-mono">
                     <span className="flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-sky-400" />
+                      <Clock className="w-4 h-4 text-[#2B82C9]" />
                       <span>{contactHours} Contact Hours</span>
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <Layers className="w-4 h-4 text-emerald-400" />
+                      <Layers className="w-4 h-4 text-emerald-600" />
                       <span>{modules.length} Modules ({modules.reduce((s, m) => s + m.lessons.length, 0)} Lessons)</span>
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <Award className="w-4 h-4 text-amber-400" />
+                      <Award className="w-4 h-4 text-amber-500" />
                       <span>Official Certificate of Completion</span>
                     </span>
                   </div>
 
                   <div className="pt-4 flex items-center gap-4">
-                    <span className="text-3xl font-black text-white font-mono">
+                    <span className="text-3xl font-black text-slate-900 font-mono">
                       ₦{Number(price).toLocaleString()}
                     </span>
                     {originalPrice && Number(originalPrice) > Number(price) && (
-                      <span className="text-lg text-slate-500 line-through font-mono">
+                      <span className="text-lg text-slate-400 line-through font-mono">
                         ₦{Number(originalPrice).toLocaleString()}
                       </span>
                     )}
@@ -2291,16 +2291,16 @@ export default function InstructorCourseArchitect({
               </div>
 
               {/* Mock Body */}
-              <div className="p-6 sm:p-10 space-y-8 bg-slate-950/60">
+              <div className="p-6 sm:p-10 space-y-8 bg-white">
                 {/* Learning Outcomes */}
                 <div className="space-y-4">
-                  <h3 className="text-base font-bold text-white uppercase tracking-wider font-mono">
+                  <h3 className="text-base font-bold text-slate-900 uppercase tracking-wider font-mono">
                     What You&apos;ll Learn
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {whatYoullLearn.map((item, idx) => (
-                      <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-300">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                      <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-700">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                         <span>{item}</span>
                       </div>
                     ))}
@@ -2309,14 +2309,14 @@ export default function InstructorCourseArchitect({
 
                 {/* Who This Course Is For */}
                 {targetAudience.length > 0 && (
-                  <div className="space-y-4 pt-4 border-t border-white/10">
-                    <h3 className="text-base font-bold text-white uppercase tracking-wider font-mono">
+                  <div className="space-y-4 pt-4 border-t border-slate-200">
+                    <h3 className="text-base font-bold text-slate-900 uppercase tracking-wider font-mono">
                       Who This Course Is For
                     </h3>
                     <div className="space-y-2">
                       {targetAudience.map((item, idx) => (
-                        <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-300">
-                          <Users className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
+                        <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-700">
+                          <Users className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </div>
                       ))}
@@ -2326,14 +2326,14 @@ export default function InstructorCourseArchitect({
 
                 {/* Requirements */}
                 {requirements.length > 0 && (
-                  <div className="space-y-4 pt-4 border-t border-white/10">
-                    <h3 className="text-base font-bold text-white uppercase tracking-wider font-mono">
+                  <div className="space-y-4 pt-4 border-t border-slate-200">
+                    <h3 className="text-base font-bold text-slate-900 uppercase tracking-wider font-mono">
                       Requirements &amp; Prerequisites
                     </h3>
                     <div className="space-y-2">
                       {requirements.map((item, idx) => (
-                        <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-300">
-                          <CheckSquare className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                        <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-700">
+                          <CheckSquare className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </div>
                       ))}
@@ -2342,23 +2342,23 @@ export default function InstructorCourseArchitect({
                 )}
 
                 {/* Course Content Breakdown */}
-                <div className="space-y-4 pt-4 border-t border-white/10">
-                  <h3 className="text-base font-bold text-white uppercase tracking-wider font-mono">
+                <div className="space-y-4 pt-4 border-t border-slate-200">
+                  <h3 className="text-base font-bold text-slate-900 uppercase tracking-wider font-mono">
                     Course Content ({modules.length} Modules)
                   </h3>
                   <div className="space-y-2">
                     {modules.map((m, idx) => (
                       <div
                         key={m.id}
-                        className="p-3.5 rounded-xl bg-slate-900/80 border border-white/10 flex items-center justify-between text-xs"
+                        className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"
                       >
                         <div className="flex items-center gap-3">
-                          <span className="w-6 h-6 rounded bg-sky-500/20 text-sky-400 font-mono font-bold flex items-center justify-center text-[11px]">
+                          <span className="w-6 h-6 rounded bg-sky-50 text-[#2B82C9] border border-sky-200 font-mono font-bold flex items-center justify-center text-[11px]">
                             {idx + 1}
                           </span>
-                          <span className="font-bold text-white">{m.title}</span>
+                          <span className="font-bold text-slate-900">{m.title}</span>
                         </div>
-                        <span className="text-slate-400 font-mono text-[11px]">
+                        <span className="text-slate-500 font-mono text-[11px]">
                           {m.lessons.length} lessons {m.hasQuiz ? "• Quiz" : ""}
                         </span>
                       </div>
@@ -2374,16 +2374,16 @@ export default function InstructorCourseArchitect({
       {/* Floating Alert Toast */}
       {toast?.show && (
         <div
-          className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl shadow-2xl border flex items-center gap-3 text-xs font-semibold animate-in slide-in-from-bottom-5 duration-200 ${
+          className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl shadow-lg border flex items-center gap-3 text-xs font-semibold animate-in slide-in-from-bottom-5 duration-200 ${
             toast.type === "success"
-              ? "bg-slate-900 text-emerald-300 border-emerald-500/40"
-              : "bg-slate-900 text-rose-300 border-rose-500/40"
+              ? "bg-white text-emerald-700 border-emerald-200"
+              : "bg-white text-rose-700 border-rose-200"
           }`}
         >
           {toast.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
           ) : (
-            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
           )}
           <span>{toast.message}</span>
         </div>
