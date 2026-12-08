@@ -20,7 +20,6 @@ import {
   Settings,
   FileText,
   Plus,
-  RefreshCw,
   Eye,
   Info,
 } from "lucide-react";
@@ -31,13 +30,21 @@ import {
 } from "@/lib/landing-page-types";
 import { updateLandingPage } from "../../actions/lp-actions";
 import VideoEmbedPlayer from "@/app/lp/[slug]/VideoEmbedPlayer";
+import { withFromParam } from "@/lib/navigation";
 
 interface LPEditorClientProps {
   initialPage: SerializedLandingPage;
+  fromParam?: string | null;
 }
 
-export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
+export default function LPEditorClient({
+  initialPage,
+  fromParam,
+}: LPEditorClientProps) {
   const router = useRouter();
+  const backToStudioHref = fromParam
+    ? withFromParam("/lp-admin", fromParam)
+    : "/lp-admin";
   const [activeTab, setActiveTab] = useState<"settings" | "media" | "copy">(
     "settings"
   );
@@ -51,7 +58,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
   const [whatsappUrl, setWhatsappUrl] = useState(initialPage.whatsappUrl || "");
   const [metaPixelId, setMetaPixelId] = useState(initialPage.metaPixelId || "");
   const [isPublished, setIsPublished] = useState(initialPage.isPublished);
-  const [showPlaceholders, setShowPlaceholders] = useState(
+  const [showPlaceholders] = useState(
     initialPage.showPlaceholders
   );
 
@@ -365,8 +372,12 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
         type: "success",
         text: `Image uploaded successfully (${Math.round(data.sizeBytes / 1024)} KB)! Remember to click 'Save Changes'.`,
       });
-    } catch (err: any) {
-      alert(err.message || "An error occurred while uploading the image.");
+    } catch (err: unknown) {
+      alert(
+        err instanceof Error
+          ? err.message
+          : "An error occurred while uploading the image."
+      );
     } finally {
       setUploadingSlot(null);
     }
@@ -397,15 +408,17 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
           text: "All landing page changes saved and published live!",
         });
         if (result.page.slug !== initialPage.slug) {
-          router.replace(`/lp-admin/${initialPage.id}/edit`);
+          router.replace(
+            withFromParam(`/lp-admin/${initialPage.id}/edit`, fromParam)
+          );
         }
         return true;
       }
       return false;
-    } catch (err: any) {
+    } catch (err: unknown) {
       setSaveMessage({
         type: "error",
-        text: err.message || "Failed to save landing page.",
+        text: err instanceof Error ? err.message : "Failed to save landing page.",
       });
       return false;
     } finally {
@@ -423,6 +436,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
     content,
     media,
     router,
+    fromParam,
   ]);
 
   const {
@@ -486,7 +500,7 @@ export default function LPEditorClient({ initialPage }: LPEditorClientProps) {
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
-              href="/lp-admin"
+              href={backToStudioHref}
               className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 border border-slate-200 transition-colors"
               title="Back to Studio Dashboard"
             >

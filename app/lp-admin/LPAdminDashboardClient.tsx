@@ -17,9 +17,7 @@ import {
   Search,
   ArrowLeft,
   LogOut,
-  Sparkles,
   Lock,
-  Globe,
   Loader2,
   AlertCircle,
   X,
@@ -35,6 +33,7 @@ import {
 } from "./actions/lp-actions";
 import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
 import UnsavedChangesModal from "@/components/ui/UnsavedChangesModal";
+import { SafeReturnLink, withFromParam } from "@/lib/navigation";
 
 interface LPAdminDashboardClientProps {
   initialPages: SerializedLandingPage[];
@@ -43,11 +42,15 @@ interface LPAdminDashboardClientProps {
     email: string;
     role: string;
   };
+  backLink?: SafeReturnLink | null;
+  fromParam?: string | null;
 }
 
 export default function LPAdminDashboardClient({
   initialPages,
   user,
+  backLink,
+  fromParam,
 }: LPAdminDashboardClientProps) {
   const [pages, setPages] = useState<SerializedLandingPage[]>(initialPages);
   const [searchQuery, setSearchQuery] = useState("");
@@ -153,8 +156,10 @@ export default function LPAdminDashboardClient({
         return true;
       }
       return false;
-    } catch (err: any) {
-      setCreateError(err.message || "Failed to create landing page.");
+    } catch (err: unknown) {
+      setCreateError(
+        err instanceof Error ? err.message : "Failed to create landing page."
+      );
       return false;
     } finally {
       setCreateLoading(false);
@@ -200,8 +205,10 @@ export default function LPAdminDashboardClient({
         return true;
       }
       return false;
-    } catch (err: any) {
-      setDupError(err.message || "Failed to duplicate landing page.");
+    } catch (err: unknown) {
+      setDupError(
+        err instanceof Error ? err.message : "Failed to duplicate landing page."
+      );
       return false;
     } finally {
       setDupLoading(false);
@@ -232,8 +239,10 @@ export default function LPAdminDashboardClient({
         return true;
       }
       return false;
-    } catch (err: any) {
-      setBulkError(err.message || "Failed to create batch duplicates.");
+    } catch (err: unknown) {
+      setBulkError(
+        err instanceof Error ? err.message : "Failed to create batch duplicates."
+      );
       return false;
     } finally {
       setBulkLoading(false);
@@ -254,8 +263,8 @@ export default function LPAdminDashboardClient({
       showNotice(
         `'${currentTitle}' is now ${res.isPublished ? "PUBLISHED (Live)" : "DRAFT (Hidden)"}.`
       );
-    } catch (err: any) {
-      alert(err.message || "Failed to toggle status.");
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : "Failed to toggle status.");
     }
   };
 
@@ -275,8 +284,10 @@ export default function LPAdminDashboardClient({
       setPages((prev) => prev.filter((p) => p.id !== deleteTargetPage.id));
       showNotice(`Deleted landing page '/lp/${deleteTargetPage.slug}'.`);
       setDeleteTargetPage(null);
-    } catch (err: any) {
-      setDeletePageError(err?.message || "Failed to delete landing page.");
+    } catch (err: unknown) {
+      setDeletePageError(
+        err instanceof Error ? err.message : "Failed to delete landing page."
+      );
     } finally {
       setIsDeletingPage(false);
     }
@@ -327,11 +338,6 @@ export default function LPAdminDashboardClient({
     }
   };
 
-  const isSuperOrProgramAdmin =
-    user.role === "SUPER_ADMIN" ||
-    user.role === "PROGRAM_ADMIN" ||
-    user.role === "ADMIN";
-
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col antialiased">
 
@@ -368,13 +374,13 @@ export default function LPAdminDashboardClient({
 
           {/* User & Actions Right */}
           <div className="flex items-center gap-3">
-            {isSuperOrProgramAdmin && (
+            {backLink && (
               <Link
-                href={user.role === "SUPER_ADMIN" ? "/super-admin/users" : "/program-admin"}
+                href={backLink.href}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 shadow-2xs transition"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Admin Dashboard</span>
+                <span>{backLink.label}</span>
               </Link>
             )}
 
@@ -634,7 +640,7 @@ export default function LPAdminDashboardClient({
 
                           {/* Edit Full Page */}
                           <Link
-                            href={`/lp-admin/${page.id}/edit`}
+                            href={withFromParam(`/lp-admin/${page.id}/edit`, fromParam)}
                             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-800 hover:bg-amber-100 bg-amber-50 border border-amber-200 transition"
                           >
                             <Edit3 className="w-3.5 h-3.5" />

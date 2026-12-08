@@ -9,13 +9,18 @@ import {
   LandingPageMediaConfig,
   SerializedLandingPage,
 } from "@/lib/landing-page-types";
+import { resolveSafeReturnUrl } from "@/lib/navigation";
 import LPEditorClient from "./LPEditorClient";
 
 interface EditPageProps {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ from?: string | string[] }>;
 }
 
-export default async function EditLandingPage({ params }: EditPageProps) {
+export default async function EditLandingPage({
+  params,
+  searchParams,
+}: EditPageProps) {
   const session = await getServerSession(authOptions);
   if (session?.user?.isSuspended) {
     redirect("/login?error=AccountSuspended");
@@ -65,6 +70,26 @@ export default async function EditLandingPage({ params }: EditPageProps) {
     updatedAt: page.updatedAt.toISOString(),
   };
 
-  return <LPEditorClient initialPage={serializedPage} />;
+  const resolvedSearchParams = searchParams ? await searchParams : {};
+  const rawFrom =
+    typeof resolvedSearchParams.from === "string"
+      ? resolvedSearchParams.from
+      : null;
+  const validatedOrigin = resolveSafeReturnUrl(
+    (role as string) || "LP_EDITOR",
+    rawFrom,
+    "lp-admin"
+  );
+  const safeFromParam =
+    validatedOrigin && !validatedOrigin.href.startsWith("/lp-admin/login")
+      ? validatedOrigin.href
+      : null;
+
+  return (
+    <LPEditorClient
+      initialPage={serializedPage}
+      fromParam={safeFromParam}
+    />
+  );
 }
 

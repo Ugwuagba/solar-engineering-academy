@@ -8,6 +8,7 @@ import {
   LandingPageMediaConfig,
   SerializedLandingPage,
 } from "@/lib/landing-page-types";
+import { resolveSafeReturnUrl } from "@/lib/navigation";
 import LPAdminDashboardClient from "./LPAdminDashboardClient";
 
 export const metadata = {
@@ -15,7 +16,13 @@ export const metadata = {
   description: "Campaign landing page CMS, URL slug manager, and page duplicator.",
 };
 
-export default async function LPAdminDashboardPage() {
+interface LPAdminDashboardPageProps {
+  searchParams?: Promise<{ from?: string | string[] }>;
+}
+
+export default async function LPAdminDashboardPage({
+  searchParams,
+}: LPAdminDashboardPageProps) {
   const session = await getServerSession(authOptions);
   if (session?.user?.isSuspended) {
     redirect("/login?error=AccountSuspended");
@@ -55,12 +62,37 @@ export default async function LPAdminDashboardPage() {
     updatedAt: p.updatedAt.toISOString(),
   }));
 
+  const resolvedSearchParams = searchParams ? await searchParams : {};
+  const rawFrom =
+    typeof resolvedSearchParams.from === "string"
+      ? resolvedSearchParams.from
+      : null;
+
+  const backLink = resolveSafeReturnUrl(
+    (session.user.role as string) || "LP_EDITOR",
+    rawFrom,
+    "lp-admin"
+  );
+
+  // Preserve validated origin param for nested edit links (never store an external/forbidden from)
+  const safeFromParam =
+    backLink && !backLink.href.startsWith("/lp-admin/login")
+      ? backLink.href
+      : null;
+
   const user = {
     name: session.user.name || "Landing Page Editor",
     email: session.user.email || "",
     role: (session.user.role as string) || "LP_EDITOR",
   };
 
-  return <LPAdminDashboardClient initialPages={serializedPages} user={user} />;
+  return (
+    <LPAdminDashboardClient
+      initialPages={serializedPages}
+      user={user}
+      backLink={backLink}
+      fromParam={safeFromParam}
+    />
+  );
 }
 

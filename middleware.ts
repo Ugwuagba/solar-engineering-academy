@@ -18,7 +18,7 @@ export default withAuth(
 
     // 1. Special case: /lp-admin/login is the dedicated login page for LP studio
     if (path === "/lp-admin/login" || path === "/lp-admin/login/") {
-      if (token) {
+      if (token && req.nextUrl.searchParams.get("return") !== "1") {
         return NextResponse.redirect(new URL("/lp-admin", req.url));
       }
       return NextResponse.next();

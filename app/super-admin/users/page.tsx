@@ -15,7 +15,6 @@ import {
   ShieldCheck,
   Users,
   Calendar,
-  ArrowLeft,
   GraduationCap,
   Shield,
   Briefcase,
@@ -495,18 +494,30 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
-              href="/admin"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 shadow-2xs transition"
+              href="/admin?from=/super-admin/users"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 shadow-2xs transition"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> Admin Studio
+              Admin Studio
             </Link>
             <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 shadow-2xs transition"
+              href="/program-admin?from=/super-admin/users"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 shadow-2xs transition"
             >
-              My Dashboard
+              Program Admin
+            </Link>
+            <Link
+              href="/instructor?from=/super-admin/users"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 shadow-2xs transition"
+            >
+              Instructor Studio
+            </Link>
+            <Link
+              href="/lp-admin?from=/super-admin/users"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 shadow-2xs transition"
+            >
+              LP Studio
             </Link>
           </div>
         </div>
@@ -955,7 +966,7 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
 
               <div className="flex items-center gap-2 shrink-0">
                 <Link
-                  href="/lp-admin"
+                  href="/lp-admin?from=/super-admin/users"
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-all cursor-pointer"
                 >
                   <Layers className="w-4 h-4" />
@@ -1068,7 +1079,7 @@ export default async function SuperAdminUsersPage({ searchParams }: PageProps) {
                                 <span>Live</span>
                               </a>
                               <Link
-                                href={`/lp-admin/${lp.id}/edit`}
+                                href={`/lp-admin/${lp.id}/edit?from=/super-admin/users`}
                                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition-colors"
                               >
                                 <Edit className="w-3 h-3" />

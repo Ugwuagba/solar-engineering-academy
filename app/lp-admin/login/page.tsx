@@ -12,6 +12,7 @@ function LPAdminLoginForm() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/lp-admin";
   const errorParam = searchParams.get("error");
+  const isReturn = searchParams.get("return") === "1";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,10 +20,10 @@ function LPAdminLoginForm() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (errorParam === "AccountSuspended") {
+    if (errorParam === "AccountSuspended" || isReturn) {
       signOut({ redirect: false }).catch(() => {});
     }
-  }, [errorParam]);
+  }, [errorParam, isReturn]);
 
   const displayError =
     error ||

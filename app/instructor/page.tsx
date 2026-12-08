@@ -3,6 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/db";
 import Link from "next/link";
+import { resolveSafeReturnUrl } from "@/lib/navigation";
 import InstructorCoursesAndRosters, {
   InstructorCourseItem,
 } from "./InstructorCoursesAndRosters";
@@ -26,7 +27,13 @@ export const metadata = {
     "Draft solar engineering courses, track admin approvals, inspect paid student rosters, and monitor live curriculum revenue.",
 };
 
-export default async function InstructorStudioPage() {
+interface InstructorStudioPageProps {
+  searchParams?: Promise<{ from?: string | string[] }>;
+}
+
+export default async function InstructorStudioPage({
+  searchParams,
+}: InstructorStudioPageProps) {
   // 1. Verify INSTRUCTOR or administrative role server-side
   const session = await getServerSession(authOptions);
 
@@ -35,6 +42,12 @@ export default async function InstructorStudioPage() {
   }
 
   const userRole = session.user.role as string;
+  const resolvedSearchParams = searchParams ? await searchParams : {};
+  const rawFrom =
+    typeof resolvedSearchParams.from === "string"
+      ? resolvedSearchParams.from
+      : null;
+  const backLink = resolveSafeReturnUrl(userRole, rawFrom, "instructor");
   const isAuthorized =
     userRole === "INSTRUCTOR" ||
     userRole === "SUPER_ADMIN" ||
@@ -271,12 +284,14 @@ export default async function InstructorStudioPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" /> My Classroom
-            </Link>
+            {backLink && (
+              <Link
+                href={backLink.href}
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" /> {backLink.label}
+              </Link>
+            )}
             <Link
               href="/instructor/courses/new"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#2B82C9] hover:bg-[#1e68a6] shadow-sm active:scale-95 transition-all"

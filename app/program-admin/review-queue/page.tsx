@@ -16,6 +16,7 @@ import {
   FileCheck
 } from "lucide-react";
 import { publishCourse, requestRevision } from "../actions/approval-actions";
+import { resolveSafeReturnUrl } from "@/lib/navigation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -25,7 +26,13 @@ export const metadata = {
   description: "Audit submitted engineering course syllabi, verify accreditation standards, and approve for publication.",
 };
 
-export default async function ProgramAdminReviewQueuePage() {
+interface ProgramAdminReviewQueuePageProps {
+  searchParams?: Promise<{ from?: string | string[] }>;
+}
+
+export default async function ProgramAdminReviewQueuePage({
+  searchParams,
+}: ProgramAdminReviewQueuePageProps) {
   // 1. Route Security: Require NextAuth session with PROGRAM_ADMIN, SUPER_ADMIN, or legacy ADMIN role
   const session = await getServerSession(authOptions);
 
@@ -43,8 +50,19 @@ export default async function ProgramAdminReviewQueuePage() {
     role === "ADMIN";
 
   if (!isAuthorized) {
-    redirect("/dashboard");
+    redirect("/unauthorized");
   }
+
+  const resolvedSearchParams = searchParams ? await searchParams : {};
+  const rawFrom =
+    typeof resolvedSearchParams.from === "string"
+      ? resolvedSearchParams.from
+      : null;
+  const backLink = resolveSafeReturnUrl(
+    role as string | undefined,
+    rawFrom,
+    "review-queue"
+  ) || { href: "/program-admin", label: "Return to Studio Overview" };
 
   // 2. Data Fetching: Fetch pending submissions and catalog counts
   const [pendingCourses, totalPublished, totalDrafts] = await Promise.all([
@@ -76,12 +94,12 @@ export default async function ProgramAdminReviewQueuePage() {
           <div>
             <div className="flex items-center gap-2 mb-1.5">
               <Link
-                href="/program-admin"
+                href={backLink.href}
                 prefetch={false}
                 className="text-xs font-semibold text-slate-500 hover:text-[#2B82C9] flex items-center gap-1 transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Return to Studio Overview</span>
+                <span>{backLink.label}</span>
               </Link>
             </div>
             <div className="flex items-center gap-2.5">
@@ -167,10 +185,10 @@ export default async function ProgramAdminReviewQueuePage() {
                 </p>
               </div>
               <Link
-                href="/program-admin"
+                href={backLink.href}
                 className="mt-2 px-4 py-2 text-xs font-bold rounded-xl bg-slate-900 hover:bg-slate-800 text-white transition-colors"
               >
-                Return to Studio Overview
+                {backLink.label}
               </Link>
             </div>
           ) : (

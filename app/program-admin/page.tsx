@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/db";
-import { Role, CourseStatus } from "@prisma/client";
+import { Role, CourseStatus, Prisma } from "@prisma/client";
 import { 
   Users, 
   BookOpen, 
@@ -16,11 +16,18 @@ import {
   Layers
 } from "lucide-react";
 import AdminStudioClient from "@/components/admin/AdminStudioClient";
+import { resolveSafeReturnUrl, withFromParam } from "@/lib/navigation";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export default async function ProgramAdminStudioPage() {
+interface ProgramAdminStudioPageProps {
+  searchParams?: Promise<{ from?: string | string[] }>;
+}
+
+export default async function ProgramAdminStudioPage({
+  searchParams,
+}: ProgramAdminStudioPageProps) {
   const session = await getServerSession(authOptions);
 
   if (!session || !session.user) {
@@ -28,6 +35,16 @@ export default async function ProgramAdminStudioPage() {
   }
 
   const role = session.user.role;
+  const resolvedSearchParams = searchParams ? await searchParams : {};
+  const rawFrom =
+    typeof resolvedSearchParams.from === "string"
+      ? resolvedSearchParams.from
+      : null;
+  const backLink = resolveSafeReturnUrl(
+    role as string | undefined,
+    rawFrom,
+    "program-admin"
+  );
   const isAuthorized =
     role === Role.PROGRAM_ADMIN ||
     role === "PROGRAM_ADMIN" ||
@@ -76,7 +93,16 @@ export default async function ProgramAdminStudioPage() {
     : "0.0%";
 
   // 2. Fetch live curriculum inventory for the studio table
-  let dbCourses: any[] = [];
+  let dbCourses: Prisma.CourseGetPayload<{
+    include: {
+      modules: {
+        include: {
+          lessons: true;
+          quiz: true;
+        };
+      };
+    };
+  }>[] = [];
   try {
     dbCourses = await prisma.course.findMany({
       orderBy: [{ order: "asc" }, { createdAt: "desc" }],
@@ -98,7 +124,7 @@ export default async function ProgramAdminStudioPage() {
 
   const coursesSource = dbCourses || [];
 
-  const initialCourses = coursesSource.map((c: any, idx: number) => ({
+  const initialCourses = coursesSource.map((c, idx) => ({
     id: c.id || c.code,
     code: c.code,
     title: c.title,
@@ -106,8 +132,7 @@ export default async function ProgramAdminStudioPage() {
     level: c.level,
     description: c.description,
     instructorId: c.instructorId,
-    instructorName: c.instructorName || c.instructor || "Lead Solar Engineer (Director)",
-    fieldAttachment: c.fieldAttachment,
+    instructorName: c.instructorName || "Lead Solar Engineer (Director)",
     price: c.price,
     originalPrice: c.originalPrice,
     contactHours: c.contactHours || 40,
@@ -115,8 +140,8 @@ export default async function ProgramAdminStudioPage() {
     status: c.status || (c.isPublished ? "PUBLISHED" : "DRAFT"),
     order: c.order ?? idx,
     moduleCount: c.modules?.length ?? 0,
-    lessonCount: (c.modules || []).reduce((sum: number, m: any) => sum + (m.lessons?.length || 0), 0),
-    quizCount: (c.modules || []).filter((m: any) => !!m.quiz).length,
+    lessonCount: (c.modules || []).reduce((sum, m) => sum + (m.lessons?.length || 0), 0),
+    quizCount: (c.modules || []).filter((m) => !!m.quiz).length,
     createdAt: c.createdAt ? c.createdAt.toString() : new Date().toISOString(),
   }));
 
@@ -126,15 +151,17 @@ export default async function ProgramAdminStudioPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <Link
-                href="/courses"
-                className="text-xs font-semibold text-slate-500 hover:text-[#2B82C9] flex items-center gap-1 transition-colors"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Return to Catalog</span>
-              </Link>
-            </div>
+            {backLink && (
+              <div className="flex items-center gap-2 mb-1.5">
+                <Link
+                  href={backLink.href}
+                  className="text-xs font-semibold text-slate-500 hover:text-[#2B82C9] flex items-center gap-1 transition-colors"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>{backLink.label}</span>
+                </Link>
+              </div>
+            )}
             <div className="flex items-center gap-2.5">
               <span className="px-2.5 py-1 rounded-md bg-blue-50 text-[#2B82C9] border border-blue-200 font-mono text-xs font-bold">
                 DIRECTORATE
@@ -150,7 +177,7 @@ export default async function ProgramAdminStudioPage() {
 
           <div className="flex items-center gap-3">
             <Link
-              href="/lp-admin"
+              href={withFromParam("/lp-admin", "/program-admin")}
               prefetch={false}
               className="px-4 py-2.5 text-xs font-bold rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center gap-2 shadow-2xs transition-all cursor-pointer bg-white"
             >
@@ -163,7 +190,7 @@ export default async function ProgramAdminStudioPage() {
               )}
             </Link>
             <Link
-              href="/program-admin/review-queue"
+              href={withFromParam("/program-admin/review-queue", "/program-admin")}
               prefetch={false}
               className="px-4 py-2.5 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center gap-2 shadow-md shadow-amber-500/20 transition-all cursor-pointer"
             >
