@@ -5,13 +5,58 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { Clock, ArrowRight, Award, CheckCircle, User, Check, Sparkles, Loader2, BookOpen } from "lucide-react";
-import { formatCurrency } from "@/lib/utils";
-import { SeedCourse } from "@/lib/seed-data";
 
-export default function CourseCard({ course }: { course: SeedCourse | any }) {
+export interface CourseCardItem {
+  id?: string;
+  code?: string;
+  title?: string;
+  subtitle?: string | null;
+  shortDescription?: string | null;
+  slug?: string;
+  description?: string | null;
+  instructor?: string | null;
+  instructorName?: string | null;
+  level?: string;
+  deliveryType?: string;
+  contactHours?: number | null;
+  price?: number | null;
+  originalPrice?: number | null;
+  priceNgn?: string;
+  originalPriceNgn?: string;
+  thumbnailImage?: string | null;
+  thumbnailUrl?: string | null;
+  imageUrl?: string | null;
+  badge?: string | null;
+  learningOutcomes?: unknown;
+  whatYouWillLearn?: unknown;
+  whatYoullLearn?: unknown;
+  features?: unknown;
+  outcomes?: unknown;
+  modulesCount?: number;
+  modules?: unknown[];
+  updatedAt?: string | Date | null;
+  isEnrolled?: boolean;
+  trainingHours?: string | number;
+}
+
+interface CourseCardProps {
+  course: CourseCardItem;
+  isEnrolled?: boolean;
+}
+
+export default function CourseCard({
+  course,
+  isEnrolled = false,
+}: CourseCardProps) {
   const router = useRouter();
   const { data: session, status: authStatus } = useSession();
   const [isProcessing, setIsProcessing] = useState(false);
+  const [alreadyEnrolledOverride, setAlreadyEnrolledOverride] = useState(false);
+
+  const enrolled = Boolean(
+    isEnrolled || course?.isEnrolled || alreadyEnrolledOverride
+  );
+  const courseSlug = course?.slug || course?.code?.toLowerCase() || "";
 
   const handleEnroll = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -41,13 +86,19 @@ export default function CourseCard({ course }: { course: SeedCourse | any }) {
 
       const data = await res.json().catch(() => null);
 
+      if (res.status === 409 && data?.alreadyEnrolled) {
+        setAlreadyEnrolledOverride(true);
+        setIsProcessing(false);
+        return;
+      }
+
       if (res.ok && data?.status === "success" && data?.link) {
         window.location.href = data.link;
       } else {
-        alert(data?.message || "Failed to initialize payment gateway. Please try again.");
+        alert(data?.message || data?.error || "Failed to initialize payment gateway. Please try again.");
         setIsProcessing(false);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("[Card Enrollment Error]:", err);
       alert("Could not connect to payment gateway. Please check your internet connection.");
       setIsProcessing(false);
@@ -67,15 +118,15 @@ export default function CourseCard({ course }: { course: SeedCourse | any }) {
       ? 15
       : (course?.contactHours || 40);
 
-  const parseRawOutcomes = (raw: any): string[] => {
+  const parseRawOutcomes = (raw: unknown): string[] => {
     if (Array.isArray(raw)) {
-      return raw.filter((item) => typeof item === "string" && item.trim().length > 0);
+      return raw.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
     }
     if (typeof raw === "string" && raw.trim().length > 0) {
       try {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          return parsed.filter((item) => typeof item === "string" && item.trim().length > 0);
+          return parsed.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
         }
       } catch {
         return [];
@@ -188,10 +239,17 @@ export default function CourseCard({ course }: { course: SeedCourse | any }) {
                   <span>Self-Paced</span>
                 </div>
 
-                <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Enrolling Now</span>
-                </div>
+                {enrolled ? (
+                  <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                    <CheckCircle className="w-3 h-3 shrink-0" />
+                    <span>Enrolled</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span>Enrolling Now</span>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -217,26 +275,67 @@ export default function CourseCard({ course }: { course: SeedCourse | any }) {
             </div>
           </div>
 
-          {/* Pricing & Syllabus CTA */}
-          <div className="pt-3 flex items-center justify-between border-t border-slate-100">
-            <div>
-              <span className="text-[10px] uppercase font-mono font-semibold text-slate-400 tracking-wider block">
-                Tuition
-              </span>
-              <span className="text-xl font-black text-slate-900 font-mono">
-                {priceFormatted}
-              </span>
+          {/* Pricing & Syllabus / Classroom CTA */}
+          {enrolled ? (
+            <div className="pt-3 border-t border-slate-100 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-[10px] uppercase font-mono font-semibold text-slate-400 tracking-wider block">
+                    Tuition
+                  </span>
+                  <span className="text-lg font-black text-slate-900 font-mono">
+                    {priceFormatted}
+                  </span>
+                </div>
+                <Link
+                  href={`/courses/${courseSlug}`}
+                  prefetch={false}
+                  className="text-xs font-semibold text-slate-500 hover:text-[#2B82C9] transition-colors"
+                >
+                  View Syllabus
+                </Link>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-not-allowed shrink-0"
+                >
+                  <CheckCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>Enrolled</span>
+                </button>
+                <Link
+                  href={`/learn/${courseSlug}`}
+                  prefetch={false}
+                  className="flex-1 px-3 py-2 text-xs font-bold text-white bg-[#2B82C9] hover:bg-[#226ba8] active:scale-98 rounded-lg flex items-center justify-center gap-1.5 shadow-xs transition-all"
+                >
+                  <span>Go to Classroom</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                </Link>
+              </div>
             </div>
+          ) : (
+            <div className="pt-3 flex items-center justify-between border-t border-slate-100">
+              <div>
+                <span className="text-[10px] uppercase font-mono font-semibold text-slate-400 tracking-wider block">
+                  Tuition
+                </span>
+                <span className="text-xl font-black text-slate-900 font-mono">
+                  {priceFormatted}
+                </span>
+              </div>
 
-            <Link
-              href={`/courses/${course?.slug || course?.code?.toLowerCase() || ''}`}
-              prefetch={false}
-              className="px-4 py-2 text-xs font-bold text-[#2B82C9] bg-blue-50 hover:bg-blue-100 active:scale-98 rounded-lg flex items-center gap-1.5 transition-all"
-            >
-              <span>View Syllabus</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
+              <Link
+                href={`/courses/${courseSlug}`}
+                prefetch={false}
+                className="px-4 py-2 text-xs font-bold text-[#2B82C9] bg-blue-50 hover:bg-blue-100 active:scale-98 rounded-lg flex items-center gap-1.5 transition-all"
+              >
+                <span>View Syllabus</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          )}
         </div>
       </div>
 
@@ -292,23 +391,45 @@ export default function CourseCard({ course }: { course: SeedCourse | any }) {
             <span className="text-slate-900 font-extrabold text-xl font-mono">{priceFormatted}</span>
           </div>
 
-          <button
-            onClick={handleEnroll}
-            disabled={isProcessing}
-            className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-medium rounded-xl text-center shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 text-xs"
-          >
-            {isProcessing ? (
-              <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Connecting to Gateway...</span>
-              </>
-            ) : (
-              <>
-                <span>Enroll in Academy</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </>
-            )}
-          </button>
+          {enrolled ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs cursor-not-allowed shrink-0"
+              >
+                <CheckCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>Enrolled</span>
+              </button>
+              <Link
+                href={`/learn/${courseSlug}`}
+                prefetch={false}
+                className="flex-1 py-2.5 px-3.5 bg-[#2B82C9] hover:bg-[#226ba8] active:scale-[0.98] text-white font-bold rounded-xl text-center shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer text-xs"
+              >
+                <span>Go to Classroom</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+              </Link>
+            </div>
+          ) : (
+            <button
+              onClick={handleEnroll}
+              disabled={isProcessing}
+              className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-medium rounded-xl text-center shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 text-xs"
+            >
+              {isProcessing ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Connecting to Gateway...</span>
+                </>
+              ) : (
+                <>
+                  <span>Enroll in Academy</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </>
+              )}
+            </button>
+          )}
 
           <Link
             href={`/courses/${course?.slug || course?.code?.toLowerCase() || ''}#curriculum`}

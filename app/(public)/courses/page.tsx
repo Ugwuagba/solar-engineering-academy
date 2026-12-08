@@ -1,9 +1,11 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/db";
 import CoursesCatalogClient from "@/components/course/CoursesCatalogClient";
 import { PRODUCTION_COURSES_FALLBACK } from "@/lib/fallback-courses";
 import { CourseStatus } from "@prisma/client";
 
-export const revalidate = 60; // Cache page for 60 seconds
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Accredited Solar & Storage Programs | Subway Schools",
@@ -24,6 +26,24 @@ function parseFeatures(raw: unknown): string[] {
 }
 
 export default async function CoursesCatalogPage() {
+  const session = await getServerSession(authOptions);
+  let enrolledCourseIds = new Set<string>();
+
+  if (session?.user?.id) {
+    try {
+      const enrollments = await prisma.enrollment.findMany({
+        where: {
+          userId: session.user.id,
+          status: { in: ["ACTIVE", "COMPLETED"] },
+        },
+        select: { courseId: true },
+      });
+      enrolledCourseIds = new Set(enrollments.map((e) => e.courseId));
+    } catch (err) {
+      console.error("[COURSES_PAGE_ERROR]: Error fetching user enrollments:", err);
+    }
+  }
+
   let courses: Record<string, unknown>[] = [];
 
   try {
@@ -117,6 +137,7 @@ export default async function CoursesCatalogPage() {
             features,
             whatYouWillLearn: features,
             learningOutcomes: features,
+            isEnrolled: Boolean(c?.id && enrolledCourseIds.has(c.id)),
             updatedAt: c?.updatedAt ? new Date(c.updatedAt).toISOString() : undefined,
           };
         } catch (itemError) {
@@ -140,6 +161,7 @@ export default async function CoursesCatalogPage() {
         cohorts: c.cohorts?.map((ch) => ({ ...ch })) || [],
         modulesCount: c.modules?.length || 0,
         features: c.whatYouWillLearn || [],
+        isEnrolled: Boolean(c.id && enrolledCourseIds.has(c.id)),
       }));
     } catch (fallbackError) {
       console.error("[COURSES_PAGE_ERROR]: Fallback catalog error:", fallbackError);

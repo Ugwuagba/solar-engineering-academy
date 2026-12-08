@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { ArrowRight, Sparkles, Zap, Clock, Award } from "lucide-react";
-import CourseCard from "@/components/course/CourseCard";
+import CourseCard, { CourseCardItem } from "@/components/course/CourseCard";
 
 interface CourseCarouselSectionProps {
-  courses?: any[];
+  courses?: CourseCardItem[];
 }
 
 export default function CourseCarouselSection({ courses = [] }: CourseCarouselSectionProps) {
@@ -41,7 +41,7 @@ export default function CourseCarouselSection({ courses = [] }: CourseCarouselSe
             <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-slate-50 to-transparent z-10 pointer-events-none" />
 
             <div className="animate-marquee flex items-center gap-4">
-              {displayCourses.map((c: any, idx: number) => (
+              {displayCourses.map((c, idx) => (
                 <Link
                   key={`${c.id || c.slug}-${idx}`}
                   href={`/courses/${c.slug}`}
@@ -71,8 +71,12 @@ export default function CourseCarouselSection({ courses = [] }: CourseCarouselSe
         {/* 2. Unified Responsive Course Grid */}
         {activeCourses.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {activeCourses.map((course: any) => (
-              <CourseCard key={course.id || course.slug} course={course} />
+            {activeCourses.map((course) => (
+              <CourseCard
+                key={course.id || course.slug}
+                course={course}
+                isEnrolled={Boolean(course?.isEnrolled)}
+              />
             ))}
           </div>
         ) : (

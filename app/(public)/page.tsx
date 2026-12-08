@@ -1,3 +1,5 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/db";
 import HeroSection from "@/components/landing/HeroSection";
 import CourseCarouselSection from "@/components/landing/CourseCarouselSection";
@@ -6,17 +8,17 @@ import SocialProofSection from "@/components/landing/SocialProofSection";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, BookOpen, PhoneCall } from "lucide-react";
-import { CourseStatus } from "@prisma/client";
+import { CourseStatus, Prisma } from "@prisma/client";
 
-export const revalidate = 60; // Cache page for 60 seconds
+export const dynamic = "force-dynamic";
 
-function parseOutcomes(raw: any): string[] {
-  if (Array.isArray(raw)) return raw.filter((item) => typeof item === "string" && item.trim().length > 0);
+function parseOutcomes(raw: unknown): string[] {
+  if (Array.isArray(raw)) return raw.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
   if (typeof raw === "string" && raw.trim().length > 0) {
     try {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        return parsed.filter((item) => typeof item === "string" && item.trim().length > 0);
+        return parsed.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
       }
     } catch {
       return [];
@@ -26,7 +28,48 @@ function parseOutcomes(raw: any): string[] {
 }
 
 export default async function HomePage() {
-  let dbCourses: any[] = [];
+  const session = await getServerSession(authOptions);
+  let enrolledCourseIds = new Set<string>();
+
+  if (session?.user?.id) {
+    try {
+      const enrollments = await prisma.enrollment.findMany({
+        where: {
+          userId: session.user.id,
+          status: { in: ["ACTIVE", "COMPLETED"] },
+        },
+        select: { courseId: true },
+      });
+      enrolledCourseIds = new Set(enrollments.map((e) => e.courseId));
+    } catch (err) {
+      console.error("Error fetching user enrollments in HomePage:", err);
+    }
+  }
+
+  let dbCourses: Prisma.CourseGetPayload<{
+    select: {
+      id: true;
+      title: true;
+      slug: true;
+      code: true;
+      subtitle: true;
+      description: true;
+      level: true;
+      deliveryType: true;
+      contactHours: true;
+      price: true;
+      originalPrice: true;
+      thumbnailUrl: true;
+      badge: true;
+      instructorName: true;
+      whatYoullLearn: true;
+      updatedAt: true;
+      order: true;
+      _count: {
+        select: { modules: true };
+      };
+    };
+  }>[] = [];
   try {
     dbCourses = await prisma.course.findMany({
       where: {
@@ -66,7 +109,7 @@ export default async function HomePage() {
   // Only render courses fetched directly from database
   const sourceCourses = dbCourses || [];
 
-  const courses = sourceCourses.map((c: any) => {
+  const courses = sourceCourses.map((c) => {
     const priceNgn = `₦${Number(c.price || 0).toLocaleString()}`;
     const originalPriceNgn = c.originalPrice ? `₦${Number(c.originalPrice).toLocaleString()}` : undefined;
     const learningOutcomes = parseOutcomes(c.whatYoullLearn);
@@ -101,6 +144,7 @@ export default async function HomePage() {
       learningOutcomes,
       whatYouWillLearn: learningOutcomes,
       modulesCount: c._count?.modules ?? 0,
+      isEnrolled: enrolledCourseIds.has(c.id),
       updatedAt: c.updatedAt ? new Date(c.updatedAt).toISOString() : undefined,
     };
   });

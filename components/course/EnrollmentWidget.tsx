@@ -3,12 +3,18 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Play, Loader2, Clock, Zap, Share2 } from "lucide-react";
-import { formatCurrency } from "@/lib/utils";
+import Link from "next/link";
+import { Play, Loader2, Clock, Zap, Share2, CheckCircle, ArrowRight } from "lucide-react";
 import { SeedCourse } from "@/lib/seed-data";
 import VideoPreviewModal from "./VideoPreviewModal";
 
-export default function EnrollmentWidget({ course }: { course: SeedCourse }) {
+export default function EnrollmentWidget({
+  course,
+  isEnrolled = false,
+}: {
+  course: SeedCourse;
+  isEnrolled?: boolean;
+}) {
   const router = useRouter();
   const { data: session, status: authStatus } = useSession();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -16,6 +22,9 @@ export default function EnrollmentWidget({ course }: { course: SeedCourse }) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [alreadyEnrolledOverride, setAlreadyEnrolledOverride] = useState(false);
+
+  const enrolled = Boolean(isEnrolled || alreadyEnrolledOverride);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -58,14 +67,20 @@ export default function EnrollmentWidget({ course }: { course: SeedCourse }) {
 
       const data = await res.json().catch(() => null);
 
+      if (res.status === 409 && data?.alreadyEnrolled) {
+        setAlreadyEnrolledOverride(true);
+        setIsProcessing(false);
+        return;
+      }
+
       if (res.ok && data?.status === "success" && data?.link) {
         // 3. Direct browser redirection to Flutterwave secure payment page
         window.location.href = data.link;
       } else {
-        setErrorMessage(data?.message || "Failed to initialize payment gateway. Please try again.");
+        setErrorMessage(data?.message || data?.error || "Failed to initialize payment gateway. Please try again.");
         setIsProcessing(false);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("[Enrollment Error]:", err);
       setErrorMessage("Could not reach payment servers. Please check your internet connection.");
       setIsProcessing(false);
@@ -83,8 +98,8 @@ export default function EnrollmentWidget({ course }: { course: SeedCourse }) {
           url: shareUrl,
         });
         return;
-      } catch (err: any) {
-        if (err?.name === "AbortError") return;
+      } catch (err: unknown) {
+        if (err instanceof Error && err.name === "AbortError") return;
         // Fall back to clipboard if Web Share fails
       }
     }
@@ -106,9 +121,9 @@ export default function EnrollmentWidget({ course }: { course: SeedCourse }) {
             isScrolled ? "max-h-0 opacity-0 pointer-events-none" : "max-h-[240px] aspect-video opacity-100"
           }`}
         >
-          {(course.thumbnailUrl || (course as any).imageUrl) ? (
+          {(course.thumbnailUrl || course.imageUrl) ? (
             <img
-              src={course.thumbnailUrl || (course as any).imageUrl}
+              src={course.thumbnailUrl || course.imageUrl}
               alt={course.title}
               loading="lazy"
               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 opacity-80"
@@ -164,11 +179,18 @@ export default function EnrollmentWidget({ course }: { course: SeedCourse }) {
               ) : null}
             </div>
 
-            {/* Urgency Callout */}
-            <div className="flex items-center gap-1.5 text-xs text-[#E13B2B] font-semibold mt-2">
-              <Clock className="w-3.5 h-3.5 animate-pulse" />
-              <span>2 days left at this price!</span>
-            </div>
+            {/* Urgency / Enrollment Callout */}
+            {enrolled ? (
+              <div className="flex items-center gap-1.5 text-xs text-emerald-700 font-semibold mt-2">
+                <CheckCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>You are enrolled in this course</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 text-xs text-[#E13B2B] font-semibold mt-2">
+                <Clock className="w-3.5 h-3.5 animate-pulse" />
+                <span>2 days left at this price!</span>
+              </div>
+            )}
           </div>
 
           {/* Error Notice */}
@@ -179,33 +201,56 @@ export default function EnrollmentWidget({ course }: { course: SeedCourse }) {
           )}
 
           {/* Action Buttons */}
-          <div className="space-y-2.5">
-            <button
-              onClick={handleEnroll}
-              disabled={isProcessing}
-              className="w-full py-3.5 rounded-xl bg-[#2B82C9] hover:bg-[#226ba8] active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-lg shadow-[#2B82C9]/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {isProcessing ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Connecting to Flutterwave...</span>
-                </>
-              ) : (
-                <>
-                  <Zap className="w-4 h-4 fill-current" />
-                  <span>Enroll in Academy</span>
-                </>
-              )}
-            </button>
+          {enrolled ? (
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                className="w-full py-3.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-not-allowed"
+              >
+                <CheckCircle className="w-5 h-5 shrink-0" />
+                <span>Enrolled</span>
+              </button>
 
-            <button
-              onClick={handleEnroll}
-              disabled={isProcessing}
-              className="w-full py-3.5 rounded-xl border-2 border-slate-900 hover:bg-slate-900 hover:text-white active:scale-[0.98] text-slate-900 font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              <span>{isProcessing ? "Processing..." : "Buy Now"}</span>
-            </button>
-          </div>
+              <Link
+                href={`/learn/${course.slug}`}
+                className="w-full py-3.5 rounded-xl bg-[#2B82C9] hover:bg-[#226ba8] active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-lg shadow-[#2B82C9]/25 transition-all flex items-center justify-center gap-2"
+              >
+                <Play className="w-4 h-4 fill-current shrink-0" />
+                <span>Go to Classroom</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              <button
+                onClick={handleEnroll}
+                disabled={isProcessing}
+                className="w-full py-3.5 rounded-xl bg-[#2B82C9] hover:bg-[#226ba8] active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-lg shadow-[#2B82C9]/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                {isProcessing ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Connecting to Flutterwave...</span>
+                  </>
+                ) : (
+                  <>
+                    <Zap className="w-4 h-4 fill-current" />
+                    <span>Enroll in Academy</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                onClick={handleEnroll}
+                disabled={isProcessing}
+                className="w-full py-3.5 rounded-xl border-2 border-slate-900 hover:bg-slate-900 hover:text-white active:scale-[0.98] text-slate-900 font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                <span>{isProcessing ? "Processing..." : "Buy Now"}</span>
+              </button>
+            </div>
+          )}
 
           {/* Lifetime Access Note */}
           <div className="text-center text-xs text-slate-500 pt-1">

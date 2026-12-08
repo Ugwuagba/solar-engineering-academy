@@ -4,16 +4,14 @@ import { useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { GraduationCap } from "lucide-react";
-import CourseCard from "@/components/course/CourseCard";
-import { SeedCourse } from "@/lib/seed-data";
+import CourseCard, { CourseCardItem } from "@/components/course/CourseCard";
 
-function CatalogContent({ initialCourses = [] }: { initialCourses?: SeedCourse[] | any[] }) {
+function CatalogContent({ initialCourses = [] }: { initialCourses?: CourseCardItem[] }) {
   const searchParams = useSearchParams();
   const urlQuery = searchParams.get("query") || searchParams.get("q") || "";
 
-  const baseCourses = Array.isArray(initialCourses) ? initialCourses : [];
-
   const filteredCourses = useMemo(() => {
+    const baseCourses = Array.isArray(initialCourses) ? initialCourses : [];
     if (!urlQuery.trim()) return baseCourses;
     const q = urlQuery.toLowerCase();
     return baseCourses.filter((course) => {
@@ -23,7 +21,7 @@ function CatalogContent({ initialCourses = [] }: { initialCourses?: SeedCourse[]
       const matchInstructor = (course?.instructor || course?.instructorName || "").toLowerCase().includes(q);
       return matchTitle || matchCode || matchDesc || matchInstructor;
     });
-  }, [urlQuery, baseCourses]);
+  }, [urlQuery, initialCourses]);
 
   return (
     <div className="relative min-h-screen py-12 lg:py-16 bg-white">
@@ -47,7 +45,11 @@ function CatalogContent({ initialCourses = [] }: { initialCourses?: SeedCourse[]
           {filteredCourses.length > 0 ? (
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
               {filteredCourses.map((course, idx) => (
-                <CourseCard key={course?.id || course?.code || course?.slug || `course-${idx}`} course={course} />
+                <CourseCard
+                  key={course?.id || course?.code || course?.slug || `course-${idx}`}
+                  course={course}
+                  isEnrolled={Boolean(course?.isEnrolled)}
+                />
               ))}
             </div>
           ) : (
@@ -76,7 +78,7 @@ function CatalogContent({ initialCourses = [] }: { initialCourses?: SeedCourse[]
   );
 }
 
-export default function CoursesCatalogClient({ initialCourses = [] }: { initialCourses?: SeedCourse[] | any[] }) {
+export default function CoursesCatalogClient({ initialCourses = [] }: { initialCourses?: CourseCardItem[] }) {
   return (
     <Suspense
       fallback={

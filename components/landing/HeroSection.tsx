@@ -6,8 +6,10 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   ArrowRight, 
+  CheckCircle,
   Clock 
 } from "lucide-react";
+import { CourseCardItem } from "@/components/course/CourseCard";
 
 interface SlideData {
   id: number;
@@ -18,6 +20,8 @@ interface SlideData {
   courseCode: string;
   trainingHours: string;
   priceNgn: string;
+  isEnrolled: boolean;
+  classroomHref: string;
   primaryCtaText: string;
   primaryCtaHref: string;
   secondaryCtaText: string;
@@ -25,8 +29,8 @@ interface SlideData {
 }
 
 interface HeroSectionProps {
-  courses?: any[];
-  primaryCourse?: any;
+  courses?: CourseCardItem[];
+  primaryCourse?: CourseCardItem | null;
 }
 
 export default function HeroSection({ courses = [] }: HeroSectionProps) {
@@ -52,6 +56,8 @@ export default function HeroSection({ courses = [] }: HeroSectionProps) {
       courseCode: course101?.code || "SI101",
       trainingHours: `${course101?.contactHours || 8} Training Hours`,
       priceNgn: course101?.priceNgn || `₦${Number(course101?.price || 5000).toLocaleString()}`,
+      isEnrolled: Boolean(course101?.isEnrolled),
+      classroomHref: `/learn/${slug101}`,
       primaryCtaText: "Enroll in Academy",
       primaryCtaHref: `/courses/${slug101}`,
       secondaryCtaText: "View Course Syllabus",
@@ -67,6 +73,8 @@ export default function HeroSection({ courses = [] }: HeroSectionProps) {
       courseCode: course102?.code || "SI102",
       trainingHours: `${course102?.contactHours || 15} Training Hours`,
       priceNgn: course102?.priceNgn || `₦${Number(course102?.price || 15000).toLocaleString()}`,
+      isEnrolled: Boolean(course102?.isEnrolled),
+      classroomHref: `/learn/${slug102}`,
       primaryCtaText: "Enroll in Academy",
       primaryCtaHref: `/courses/${slug102}`,
       secondaryCtaText: "View Course Syllabus",
@@ -165,14 +173,36 @@ export default function HeroSection({ courses = [] }: HeroSectionProps) {
 
               {/* Dual Standout Buttons */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
-                <Link
-                  href={slide.primaryCtaHref}
-                  prefetch={false}
-                  className="bg-[#2B82C9] hover:bg-sky-600 active:scale-[0.98] text-white font-semibold px-8 py-3.5 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2.5 cursor-pointer text-base"
-                >
-                  <span>{slide.primaryCtaText}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+                {slide.isEnrolled ? (
+                  <>
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-base cursor-not-allowed"
+                    >
+                      <CheckCircle className="w-4 h-4 shrink-0" />
+                      <span>Enrolled</span>
+                    </button>
+                    <Link
+                      href={slide.classroomHref}
+                      prefetch={false}
+                      className="bg-[#2B82C9] hover:bg-sky-600 active:scale-[0.98] text-white font-semibold px-8 py-3.5 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2.5 cursor-pointer text-base"
+                    >
+                      <span>Go to Classroom</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </>
+                ) : (
+                  <Link
+                    href={slide.primaryCtaHref}
+                    prefetch={false}
+                    className="bg-[#2B82C9] hover:bg-sky-600 active:scale-[0.98] text-white font-semibold px-8 py-3.5 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2.5 cursor-pointer text-base"
+                  >
+                    <span>{slide.primaryCtaText}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                )}
 
                 <Link
                   href={slide.secondaryCtaHref}

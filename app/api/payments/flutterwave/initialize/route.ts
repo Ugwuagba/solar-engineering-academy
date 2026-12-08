@@ -47,6 +47,29 @@ export async function POST(req: NextRequest) {
     const name = session.user.name || "Student Candidate";
     const userId = session.user.id;
 
+    // Double-enrollment and double-payment guard
+    const existingEnrollment = await prisma.enrollment.findFirst({
+      where: {
+        userId,
+        courseId: dbCourse.id,
+        status: { in: ["ACTIVE", "COMPLETED"] },
+      },
+      select: { id: true },
+    });
+
+    if (existingEnrollment) {
+      return NextResponse.json(
+        {
+          status: "error",
+          error: "You are already enrolled in this course.",
+          message: "You are already enrolled in this course.",
+          alreadyEnrolled: true,
+          classroomUrl: `/learn/${dbCourse.slug}`,
+        },
+        { status: 409 }
+      );
+    }
+
     const dbCustomer = await prisma.user
       .findUnique({
         where: { id: userId },

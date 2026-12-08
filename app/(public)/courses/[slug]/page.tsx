@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import prisma from "@/lib/db";
 import { Role } from "@prisma/client";
 import { 
   ChevronRight, 
@@ -11,6 +12,7 @@ import {
   MessageSquare, 
   Calendar, 
   Check, 
+  CheckCircle,
   UserCheck, 
   GraduationCap,
   Clock,
@@ -19,7 +21,7 @@ import {
   Smartphone,
   Eye
 } from "lucide-react";
-import { getCourseBySlug, getAllCourses } from "@/lib/courses";
+import { getCourseBySlug } from "@/lib/courses";
 import SyllabusAccordion from "@/components/course/SyllabusAccordion";
 import EnrollmentWidget from "@/components/course/EnrollmentWidget";
 
@@ -43,8 +45,8 @@ export async function generateMetadata({
     openGraph: {
       title: course.title,
       description: course.subtitle || course.description?.slice(0, 160),
-      images: (course.thumbnailUrl || (course as any).imageUrl || course.thumbnailImage)
-        ? [course.thumbnailUrl || (course as any).imageUrl || course.thumbnailImage]
+      images: (course.thumbnailUrl || course.imageUrl || course.thumbnailImage)
+        ? [course.thumbnailUrl || course.imageUrl || course.thumbnailImage]
         : [],
     },
   };
@@ -84,10 +86,25 @@ export default async function CourseDetailPage({
     notFound();
   }
 
+  let isEnrolled = false;
+  if (user?.id && course.id) {
+    const existingEnrollment = await prisma.enrollment
+      .findFirst({
+        where: {
+          userId: user.id,
+          courseId: course.id,
+          status: { in: ["ACTIVE", "COMPLETED"] },
+        },
+        select: { id: true },
+      })
+      .catch(() => null);
+    isEnrolled = Boolean(existingEnrollment);
+  }
+
   const modules = Array.isArray(course?.modules) ? course.modules : [];
-  const totalLessons = modules.reduce((sum: number, m: any) => sum + (m?.lessons?.length || 0), 0);
+  const totalLessons = modules.reduce((sum, m) => sum + (m?.lessons?.length || 0), 0);
   const totalDurationSecs = modules.reduce(
-    (sum: number, m: any) => sum + (Array.isArray(m?.lessons) ? m.lessons.reduce((lSum: number, l: any) => lSum + (l?.durationSec || 0), 0) : 0),
+    (sum, m) => sum + (Array.isArray(m?.lessons) ? m.lessons.reduce((lSum, l) => lSum + (l?.durationSec || 0), 0) : 0),
     0
   );
   const totalHours = Math.round(totalDurationSecs / 3600) || course?.contactHours || 40;
@@ -181,6 +198,12 @@ export default async function CourseDetailPage({
                   <Award className="w-4 h-4" />
                   <span>Subway Schools Certificate</span>
                 </div>
+                {isEnrolled && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <CheckCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>Enrolled</span>
+                  </span>
+                )}
               </div>
             </div>
 
@@ -419,7 +442,7 @@ export default async function CourseDetailPage({
             {/* Right Column: Floating & Sticky Checkout Card (Udemy Style) */}
             <div className="lg:col-span-4 relative order-1 lg:order-2 self-stretch">
               <div className="lg:-mt-[340px] xl:-mt-[360px] lg:sticky lg:top-24 z-20 transition-all duration-300">
-                <EnrollmentWidget course={course} />
+                <EnrollmentWidget course={course} isEnrolled={isEnrolled} />
               </div>
             </div>
 

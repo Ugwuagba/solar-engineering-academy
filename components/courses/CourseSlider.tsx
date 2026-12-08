@@ -1,9 +1,9 @@
 "use client";
 
-import CourseCard from "@/components/course/CourseCard";
+import CourseCard, { CourseCardItem } from "@/components/course/CourseCard";
 
 interface CourseSliderProps {
-  courses?: any[];
+  courses?: CourseCardItem[];
 }
 
 export default function CourseSlider({ courses = [] }: CourseSliderProps) {
@@ -13,8 +13,12 @@ export default function CourseSlider({ courses = [] }: CourseSliderProps) {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-      {activeCourses.map((course: any) => (
-        <CourseCard key={course.id || course.slug} course={course} />
+      {activeCourses.map((course) => (
+        <CourseCard
+          key={course.id || course.slug}
+          course={course}
+          isEnrolled={Boolean(course?.isEnrolled)}
+        />
       ))}
     </div>
   );
