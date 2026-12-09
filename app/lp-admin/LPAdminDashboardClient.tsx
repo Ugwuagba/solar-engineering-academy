@@ -33,6 +33,7 @@ import {
 } from "./actions/lp-actions";
 import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
 import UnsavedChangesModal from "@/components/ui/UnsavedChangesModal";
+import NotificationBell from "@/components/announcements/NotificationBell";
 import { SafeReturnLink, withFromParam } from "@/lib/navigation";
 
 interface LPAdminDashboardClientProps {
@@ -374,6 +375,7 @@ export default function LPAdminDashboardClient({
 
           {/* User & Actions Right */}
           <div className="flex items-center gap-3">
+            <NotificationBell currentPortal="/lp-admin" />
             {backLink && (
               <Link
                 href={backLink.href}

@@ -172,7 +172,8 @@ export default withAuth(
           path.startsWith("/admin") ||
           path.startsWith("/dashboard") ||
           path.startsWith("/classroom") ||
-          path.startsWith("/learn")
+          path.startsWith("/learn") ||
+          path.startsWith("/announcements")
         ) {
           return !!token;
         }
@@ -197,5 +198,7 @@ export const config = {
     "/classroom",
     "/classroom/:path*",
     "/learn/:path*",
+    "/announcements",
+    "/announcements/:path*",
   ],
 };

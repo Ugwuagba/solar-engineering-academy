@@ -29,6 +29,19 @@ enum CourseStatus {
   REVISION_REQUESTED
 }
 
+enum AnnouncementAudience {
+  ALL_USERS
+  ALL_STUDENTS
+  SPECIFIC_COURSE
+  STAFF_ONLY
+}
+
+enum AnnouncementPriority {
+  NORMAL
+  IMPORTANT
+  URGENT
+}
+
 // ─── Models ───────────────────────────────────────────────────────────────────
 
 model User {
@@ -50,10 +63,12 @@ model User {
   certificates     Certificate[]
   quizAttempts     QuizAttempt[]
   lessonProgresses LessonProgress[]
-  auditLogs        AuditLog[]
-  courses          Course[]
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
+  auditLogs         AuditLog[]
+  courses           Course[]
+  announcementsSent Announcement[]     @relation("AnnouncementAuthor")
+  announcementReads AnnouncementRead[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 }
 
 model Course {
@@ -306,4 +321,41 @@ model NewsletterSubscriber {
   id        String   @id @default(cuid())
   email     String   @unique
   createdAt DateTime @default(now())
+}
+
+// ─── Announcements & Targeted Notifications ───────────────────────────────────
+
+model Announcement {
+  id              String               @id @default(cuid())
+  title           String
+  body            String               @db.Text
+  priority        AnnouncementPriority @default(NORMAL)
+  audienceType    AnnouncementAudience
+  targetCourseIds String[]             @default([])
+  authorId        String?
+  author          User?                @relation("AnnouncementAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  authorName      String
+  authorRole      String
+  sendEmail       Boolean              @default(false)
+  recipientCount  Int                  @default(0)
+  emailSentCount  Int                  @default(0)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  reads           AnnouncementRead[]
+
+  @@index([createdAt])
+  @@index([authorId])
+  @@index([audienceType])
+}
+
+model AnnouncementRead {
+  id             String       @id @default(cuid())
+  announcementId String
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readAt         DateTime     @default(now())
+
+  @@unique([announcementId, userId])
+  @@index([userId])
 }

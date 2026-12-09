@@ -5,6 +5,7 @@ import prisma from "@/lib/db";
 import Link from "next/link";
 import { Role } from "@prisma/client";
 import WhatsAppCaptureModal from "@/components/classroom/WhatsAppCaptureModal";
+import NotificationBell from "@/components/announcements/NotificationBell";
 import { 
   GraduationCap, 
   BookOpen, 
@@ -14,7 +15,8 @@ import {
   Award, 
   CheckCircle2, 
   User, 
-  Sparkles 
+  Sparkles,
+  Megaphone
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -164,7 +166,15 @@ export default async function ClassroomDashboardPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <NotificationBell currentPortal="/classroom" />
+              <Link
+                href="/announcements?from=/classroom"
+                className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-xs flex items-center gap-1.5 shadow-2xs transition-all"
+              >
+                <Megaphone className="w-3.5 h-3.5 text-[#2B82C9]" />
+                <span>Announcements</span>
+              </Link>
               <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center">
                 <span className="text-xs font-mono uppercase text-slate-500 block">Enrolled Tracks</span>
                 <span className="text-xl font-bold font-mono text-[#2B82C9]">{enrolledCourses.length}</span>

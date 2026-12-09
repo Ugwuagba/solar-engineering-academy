@@ -3,7 +3,8 @@ import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/db";
 import Link from "next/link";
-import { resolveSafeReturnUrl } from "@/lib/navigation";
+import { resolveSafeReturnUrl, withFromParam } from "@/lib/navigation";
+import NotificationBell from "@/components/announcements/NotificationBell";
 import InstructorCoursesAndRosters, {
   InstructorCourseItem,
 } from "./InstructorCoursesAndRosters";
@@ -15,7 +16,8 @@ import {
   Users,
   CreditCard,
   Receipt,
-  Clock
+  Clock,
+  Megaphone
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -283,7 +285,15 @@ export default async function InstructorStudioPage({
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <NotificationBell currentPortal="/instructor" />
+            <Link
+              href={withFromParam("/announcements", "/instructor")}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-2xs transition"
+            >
+              <Megaphone className="w-3.5 h-3.5 text-[#2B82C9]" />
+              <span>Announcements</span>
+            </Link>
             {backLink && (
               <Link
                 href={backLink.href}

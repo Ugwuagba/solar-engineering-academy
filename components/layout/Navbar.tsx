@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { getRoleRedirectPath } from "@/lib/role-redirect";
+import NotificationBell from "@/components/announcements/NotificationBell";
 
 interface NavbarProps {
   courseSlugs?: Record<string, string>;
@@ -255,6 +256,7 @@ export default function Navbar({ courseSlugs = {} }: NavbarProps) {
           {/* Authenticated Account Actions vs Unauthenticated Actions */}
           {session?.user ? (
             <div className="flex items-center gap-2">
+              <NotificationBell />
               <Link
                 href="/classroom"
                 className="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-800 hover:bg-slate-100 font-semibold text-sm flex items-center gap-1.5 transition-all"
@@ -296,7 +298,8 @@ export default function Navbar({ courseSlugs = {} }: NavbarProps) {
         </div>
 
         {/* Mobile Action Controls */}
-        <div className="flex md:hidden items-center gap-1">
+        <div className="flex md:hidden items-center gap-1.5">
+          {session?.user && <NotificationBell />}
           {/* Mobile Search Toggle */}
           <button
             onClick={() => setMobileSearchOpen(!mobileSearchOpen)}

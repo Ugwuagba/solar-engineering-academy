@@ -13,9 +13,11 @@ import {
   Plus, 
   ArrowLeft,
   Clock,
-  Layers
+  Layers,
+  Megaphone
 } from "lucide-react";
 import AdminStudioClient from "@/components/admin/AdminStudioClient";
+import NotificationBell from "@/components/announcements/NotificationBell";
 import { resolveSafeReturnUrl, withFromParam } from "@/lib/navigation";
 
 export const dynamic = "force-dynamic";
@@ -175,7 +177,16 @@ export default async function ProgramAdminStudioPage({
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <NotificationBell currentPortal="/program-admin" />
+            <Link
+              href={withFromParam("/announcements", "/program-admin")}
+              prefetch={false}
+              className="px-3.5 py-2.5 text-xs font-bold rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 hover:text-slate-900 flex items-center gap-2 shadow-2xs transition-all cursor-pointer bg-white"
+            >
+              <Megaphone className="w-4 h-4 text-[#2B82C9]" />
+              <span>Announcements</span>
+            </Link>
             <Link
               href={withFromParam("/lp-admin", "/program-admin")}
               prefetch={false}

@@ -94,6 +94,8 @@ function formatActionLabel(action: string): string {
     LP_BULK_DUPLICATED: "LP Bulk Duplicated",
     LP_PUBLISH_TOGGLED: "LP Status Toggled",
     LP_DELETED: "LP Deleted",
+    ANNOUNCEMENT_CREATED: "Announcement Sent",
+    ANNOUNCEMENT_DELETED: "Announcement Deleted",
   };
   if (labels[action]) return labels[action];
 
@@ -115,8 +117,8 @@ function cleanAuditDetails(entry: SerializedAuditEntry): string {
         typeof parsed.courseTitle === "string" && parsed.courseTitle.trim()
           ? parsed.courseTitle.trim()
           : typeof parsed.title === "string" && parsed.title.trim()
-          ? parsed.title.trim()
-          : null;
+            ? parsed.title.trim()
+            : null;
       if (title) return title;
       if (typeof parsed.slug === "string" && parsed.slug.trim()) {
         return `/lp/${parsed.slug.trim()}`;
@@ -193,8 +195,8 @@ export default function AuditTrailClient({
       subTab === "logins"
         ? loginEntries
         : subTab === "actions"
-        ? staffActionEntries
-        : sanitizedEntries;
+          ? staffActionEntries
+          : sanitizedEntries;
 
     if (!query) return base;
 
@@ -345,11 +347,10 @@ export default function AuditTrailClient({
             <button
               type="button"
               onClick={() => setSubTab("all")}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                subTab === "all"
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${subTab === "all"
                   ? "bg-amber-50 text-amber-800 border-amber-300"
                   : "bg-white text-slate-600 hover:bg-slate-100 border-slate-200"
-              }`}
+                }`}
             >
               <Activity className="w-3.5 h-3.5" />
               <span>All Activity</span>
@@ -361,11 +362,10 @@ export default function AuditTrailClient({
             <button
               type="button"
               onClick={() => setSubTab("logins")}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                subTab === "logins"
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${subTab === "logins"
                   ? "bg-blue-50 text-blue-700 border-blue-300"
                   : "bg-white text-slate-600 hover:bg-slate-100 border-slate-200"
-              }`}
+                }`}
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>Logins</span>
@@ -377,11 +377,10 @@ export default function AuditTrailClient({
             <button
               type="button"
               onClick={() => setSubTab("actions")}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                subTab === "actions"
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${subTab === "actions"
                   ? "bg-emerald-50 text-emerald-700 border-emerald-300"
                   : "bg-white text-slate-600 hover:bg-slate-100 border-slate-200"
-              }`}
+                }`}
             >
               <ShieldAlert className="w-3.5 h-3.5" />
               <span>Admin &amp; Staff Actions</span>
@@ -393,11 +392,10 @@ export default function AuditTrailClient({
             <button
               type="button"
               onClick={() => setSubTab("engagement")}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                subTab === "engagement"
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${subTab === "engagement"
                   ? "bg-indigo-50 text-indigo-700 border-indigo-300"
                   : "bg-white text-slate-600 hover:bg-slate-100 border-slate-200"
-              }`}
+                }`}
             >
               <Clock className="w-3.5 h-3.5" />
               <span>Student Watch Time &amp; Engagement</span>
@@ -521,8 +519,8 @@ export default function AuditTrailClient({
                 {subTab === "logins"
                   ? "Authentication & Login History"
                   : subTab === "actions"
-                  ? "Administrative & Staff Action Log"
-                  : "Chronological Activity Stream"}
+                    ? "Administrative & Staff Action Log"
+                    : "Chronological Activity Stream"}
               </h3>
               <p className="text-xs text-slate-500">
                 Showing up to 300 most recent events recorded by the platform governance ledger.

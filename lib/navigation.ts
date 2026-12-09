@@ -1,9 +1,12 @@
+import { getRoleRedirectPath } from "./role-redirect";
+
 export type NavigationContext =
   | "lp-admin"
   | "admin"
   | "program-admin"
   | "instructor"
-  | "review-queue";
+  | "review-queue"
+  | "announcements";
 
 export interface SafeReturnLink {
   href: string;
@@ -22,7 +25,9 @@ const ROLE_ALLOWED_PREFIXES: Record<string, string[]> = {
   PROGRAM_ADMIN: ["/program-admin", "/admin", "/lp-admin"],
   ADMIN: ["/admin", "/lp-admin"],
   LP_EDITOR: ["/lp-admin"],
-  INSTRUCTOR: ["/instructor"],
+  INSTRUCTOR: ["/instructor", "/classroom"],
+  STUDENT: ["/classroom", "/courses"],
+  LEARNER: ["/classroom", "/courses"],
 };
 
 function matchesPrefix(pathname: string, prefix: string): boolean {
@@ -49,6 +54,8 @@ function resolveLabelForPath(pathname: string): string {
   if (matchesPrefix(pathname, "/lp-admin")) return "Back to LP Studio";
   if (matchesPrefix(pathname, "/instructor")) return "Back to Instructor Studio";
   if (matchesPrefix(pathname, "/classroom")) return "Back to Classroom";
+  if (matchesPrefix(pathname, "/courses")) return "Back to Courses";
+  if (matchesPrefix(pathname, "/announcements")) return "Back to Announcements";
   return "Back";
 }
 
@@ -71,6 +78,9 @@ function isSelfContextPath(
   }
   if (context === "review-queue") {
     return matchesPrefix(pathname, "/program-admin/review-queue");
+  }
+  if (context === "announcements") {
+    return matchesPrefix(pathname, "/announcements");
   }
   return false;
 }
@@ -156,6 +166,21 @@ export function resolveSafeReturnUrl(
     return {
       href: "/program-admin",
       label: "Return to Studio Overview",
+    };
+  }
+
+  if (context === "announcements") {
+    if (normalizedRole === "STUDENT" || normalizedRole === "LEARNER") {
+      return {
+        href: "/classroom",
+        label: "Back to Classroom",
+      };
+    }
+    const homePortal = getRoleRedirectPath(normalizedRole);
+    const safePortal = homePortal === "/dashboard" ? "/classroom" : homePortal;
+    return {
+      href: safePortal,
+      label: resolveLabelForPath(safePortal),
     };
   }
 
