@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ShieldAlert, ArrowRight, Lock, Mail, CheckCircle2, KeyRound } from "lucide-react";
 import { getRoleRedirectPath } from "@/lib/role-redirect";
+import PasswordInput from "@/components/ui/PasswordInput";
 
 function LoginForm() {
   const router = useRouter();
@@ -136,17 +137,14 @@ function LoginForm() {
               Password
             </label>
           </div>
-          <div className="relative">
-            <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2B82C9] transition-colors"
-            />
-          </div>
+          <PasswordInput
+            leftIcon={<Lock className="w-4 h-4 text-slate-400" />}
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••••••"
+            className="w-full pl-10 py-2.5 text-sm rounded-xl bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2B82C9] transition-colors"
+          />
         </div>
 
         <button
